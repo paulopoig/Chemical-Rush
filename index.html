@@ -229,6 +229,32 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
   #p-shop .wallet{margin-bottom:4px}#shNote{min-height:0;margin-bottom:6px}
   #p-over .recs{grid-template-columns:repeat(4,1fr)}
 }
+/* ---------- tutorial coach, event tag, full screen ---------- */
+#coach{flex:none;display:flex;align-items:center;gap:10px;padding:8px 10px;background:#0b2a1e;border-top:6px solid;border-image:var(--cane) 6;z-index:5}
+#coachTxt{flex:1;min-width:0;font-size:clamp(7px,2.1vw,10px);line-height:1.7;color:#fff;text-transform:uppercase}
+#coach .cb{display:flex;gap:8px;flex:none}
+#coach .btn{width:auto;min-height:40px;padding:6px 12px;font-size:9px}
+@media(max-width:520px){#coach{flex-wrap:wrap}#coach .cb{width:100%}#coach .btn{flex:1}}
+#evTag{position:absolute;left:50%;top:3px;transform:translateX(-50%);z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:3px;align-items:center;max-width:96%}
+#evTag .ev{font-size:clamp(6px,1.9vw,8px);line-height:1.4;padding:4px 7px;background:rgba(0,0,0,.72);color:#fff;white-space:nowrap;box-shadow:0 0 0 2px #000}
+#evTag .ev.bonus{color:#7dffb0}#evTag .ev.boss{color:#ff8a8a}#evTag .ev.insp{color:#ffd23f}#evTag .ev.ok{color:#7dffb0}#evTag .ev.prac{color:#4cc9f0}
+#fsTip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;background:var(--red);color:#fff;font-size:clamp(7px,2.1vw,9px);line-height:1.5;padding:8px 10px;text-align:center;box-shadow:0 0 0 3px #000;max-width:94%;animation:pulse 1s steps(1) infinite;pointer-events:none}
+@keyframes pulse{50%{filter:brightness(.6)}}
+.ibtn.pulse{animation:pulse 1s steps(1) infinite;box-shadow:0 0 0 3px var(--yel)}
+/* missions + badges */
+#misList,#bdgList{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
+.mi{background:#0a2a1e;padding:9px;box-shadow:inset 0 0 0 3px #000}
+.mi b{display:block;font-weight:400;font-size:clamp(8px,2.5vw,10px);color:var(--yel);line-height:1.5;margin-bottom:6px}
+.mi.done b{color:var(--grn)}
+.mbar{height:10px;background:#2f5444;box-shadow:0 0 0 2px #000}.mbar i{display:block;height:100%;background:var(--grn)}
+.mi small{display:block;margin-top:6px;font-size:clamp(6px,2vw,8px);color:var(--dim)}
+.h2s{font-size:clamp(11px,3.4vw,15px);margin:14px 0 8px}
+#bdgList{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:30vh;overflow:auto}
+.bd{display:flex;gap:8px;align-items:center;background:#0a2a1e;padding:7px;box-shadow:inset 0 0 0 3px #000;opacity:.55}.bd.on{opacity:1}
+.bd img{width:24px;height:22px;image-rendering:pixelated;flex:none}
+.bd b{display:block;font-weight:400;font-size:clamp(6px,2vw,8px);color:var(--yel);line-height:1.4}.bd small{display:block;font-size:6px;color:var(--dim);margin-top:3px;line-height:1.4}
+#p-miss{max-height:100%}
+@media(max-height:430px) and (orientation:landscape){#misList{display:grid;grid-template-columns:1fr 1fr 1fr}#bdgList{grid-template-columns:repeat(3,1fr)}#coach{padding:5px 8px}#coach .btn{min-height:34px}}
 </style>
 </head>
 <body>
@@ -244,6 +270,7 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
       <button class="ibtn red" id="bPause" aria-label="Pause game" title="Pause (P)" hidden><i class="ico" id="icPause"></i><span class="lb" id="lbPause">PAUSE</span></button>
       <button class="ibtn" id="bShopH" aria-label="Open shop" title="Shop"><i class="ico" data-ico="shop" data-c="#ffd23f"></i><span class="lb">SHOP</span></button>
       <button class="ibtn" id="bBoardH" aria-label="Open leaderboard" title="Leaderboard (L)"><i class="ico" data-ico="trophy" data-c="#ffd23f"></i><span class="lb">SCORES</span></button>
+      <button class="ibtn" id="bFull" aria-label="Full screen" title="Full screen"><i class="ico" data-ico="full" data-c="#ffffff"></i><span class="lb">FULL</span></button>
       <button class="ibtn" id="bSound" aria-label="Toggle sound" title="Sound (M)"><i class="ico" id="icSound"></i><span class="lb">SOUND</span></button>
       <button class="ibtn" id="bSetH" aria-label="Open settings" title="Settings"><i class="ico" data-ico="gear" data-c="#ffffff"></i><span class="lb">SETUP</span></button>
     </div>
@@ -251,6 +278,8 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
 
   <main id="stage">
     <canvas id="game" aria-label="My Chemroom game screen" role="img"></canvas>
+    <div id="evTag" hidden></div>
+    <div id="fsTip" role="status" hidden></div>
     <div id="toast" role="status"></div>
 
     <div id="overlay">
@@ -273,7 +302,11 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
             <button class="btn alt" id="bBoard"><i class="ico" data-ico="trophy" data-c="#ffd23f"></i>SCORES</button>
           </div>
           <div class="row2">
+            <button class="btn alt" id="bTut">TUTORIAL<br>(FREE)</button>
             <button class="btn alt" id="bHow">HOW TO PLAY</button>
+          </div>
+          <div class="row2">
+            <button class="btn alt" id="bMis">MISSIONS</button>
             <button class="btn alt" id="bSet"><i class="ico" data-ico="gear" data-c="#ffffff"></i>SETTINGS</button>
           </div>
         </div>
@@ -302,9 +335,12 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
           <li><img data-spr="heart" alt=""><span>YOU HAVE <b>3 HEARTS</b> EACH GAME. YOU LOSE ONE WHEN A TECHNICIAN LEAVES WITHOUT HIS ORDER. THE GAME GETS HARDER AND NEVER ENDS.</span></li>
           <li><img data-spr="sab" alt=""><span>WATCH OUT FOR <b>NAUGHTY TECHNICIANS</b>. THEY MIX UP THE SHELF, SPILL, STEAL FROM YOUR TRAY OR CHANGE ORDERS. SOME ARE PATIENT, SOME ARE IN A HURRY.</span></li>
           <li><img data-spr="coin" alt=""><span>EARN <b>MAPECON POINTS</b> FOR EVERY ORDER. SPEND THEM IN THE <b>SHOP</b> ON ITEMS THAT HELP FOREVER. THE LEADERBOARD COUNTS ALL POINTS YOU EVER EARNED.</span></li>
+          <li><img data-spr="cust" alt=""><span>YOUR CUSTODIAN <b>WALKS</b> TO THE SHELF AND BACK. BUY <b>ELF SKATES</b> TO GO FASTER. WALKING GIVES +10% POINTS (YOU CAN TURN IT OFF IN SETTINGS).</span></li>
+          <li><img data-spr="santa" alt=""><span><b>SERVE FAST FOR A COMBO</b> (UP TO +50%). <b>XMAS RUSH</b> GIVES DOUBLE POINTS. <b>SANTA</b> BRINGS A GIFT: A HEART, POINTS OR FROZEN TIME.</span></li>
+          <li><img data-spr="insp" alt=""><span>THE <b>SAFETY INSPECTOR</b> WANTS NO SPILLS AND A TIDY TRAY. <b>PEST BOSSES</b> NEED A BUNCH OF ORDERS BEFORE TIME RUNS OUT. DAILY <b>MISSIONS</b> PAY BONUS POINTS.</span></li>
           <li><img data-spr="star" alt=""><span><b>5 TOKENS A DAY.</b> EACH GAME USES 1 TOKEN. AT MIDNIGHT THEY GO BACK TO 5 AND NEVER ADD UP.</span></li>
         </ul>
-        <div class="stack"><button class="btn big" id="bHowOk">GOT IT</button></div>
+        <div class="stack"><button class="btn alt" id="hwTut">TRY THE TUTORIAL (FREE)</button><button class="btn big" id="bHowOk">GOT IT</button></div>
       </section>
 
       <!-- DAILY TOKENS -->
@@ -334,7 +370,8 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
       <!-- LEADERBOARD -->
       <section class="panel" id="p-board" aria-labelledby="lbH">
         <h2 id="lbH">LEADERBOARD</h2>
-        <p class="sm" style="margin-bottom:10px">ALL MAPECON POINTS EVER EARNED</p>
+        <div class="seg row2" style="margin-bottom:10px"><button class="btn alt" id="lbTabP" aria-pressed="true">PLAYERS</button><button class="btn alt" id="lbTabD" aria-pressed="false">DEPARTMENTS</button></div>
+        <p class="sm" id="lbSub" style="margin-bottom:10px">ALL MAPECON POINTS EVER EARNED</p>
         <ol id="lbList" aria-live="polite"></ol>
         <div class="stack">
           <div class="row2">
@@ -357,7 +394,10 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
             <button class="btn alt" id="paRestart">RESTART<br>(1 TOKEN)</button>
             <button class="btn alt" id="paQuit">MAIN MENU</button>
           </div>
-          <button class="btn alt" id="paSet"><i class="ico" data-ico="gear" data-c="#ffffff"></i>SETTINGS</button>
+          <div class="row2">
+            <button class="btn alt" id="paTut">TUTORIAL<br>(FREE)</button>
+            <button class="btn alt" id="paSet"><i class="ico" data-ico="gear" data-c="#ffffff"></i>SETTINGS</button>
+          </div>
           <p class="sm" style="margin:0">RESTART OR MAIN MENU KEEPS THE POINTS YOU EARNED SO FAR.</p>
         </div>
       </section>
@@ -369,6 +409,7 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
         <div id="overWhy"></div>
         <div class="big-n" id="overScore">0</div>
         <div class="sm">MAPECON POINTS EARNED</div>
+        <div class="sm hi" id="overBonus"></div>
         <div class="recs four">
           <div class="rec">LEVEL<b id="overLv">1</b></div>
           <div class="rec">ORDERS<b id="overServed">0</b></div>
@@ -389,6 +430,27 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
         </div>
       </section>
 
+      <!-- MISSIONS + BADGES -->
+      <section class="panel" id="p-miss" aria-labelledby="misH">
+        <h2 id="misH">DAILY MISSIONS</h2>
+        <ul id="misList"></ul>
+        <p class="sm" id="misNote"></p>
+        <h2 class="h2s">BADGES</h2>
+        <ul id="bdgList"></ul>
+        <div class="stack"><button class="btn big" id="misClose">CLOSE</button></div>
+      </section>
+
+      <!-- TUTORIAL DONE -->
+      <section class="panel" id="p-tutdone" aria-labelledby="tdH">
+        <h2 id="tdH">YOU ARE READY!</h2>
+        <p class="sm">GREAT JOB, CUSTODIAN! THE TUTORIAL IS ALWAYS FREE. YOU CAN PLAY IT AGAIN ANY TIME FROM THE MAIN MENU OR THE PAUSE SCREEN.</p>
+        <div class="stack">
+          <button class="btn big grn" id="tdStart">START REAL GAME (1 TOKEN)</button>
+          <button class="btn alt" id="tdMore">PRACTICE MORE (FREE)</button>
+          <button class="btn alt" id="tdMenu">MAIN MENU</button>
+        </div>
+      </section>
+
       <!-- SETTINGS -->
       <section class="panel" id="p-settings" aria-labelledby="seH">
         <h2 id="seH">SETTINGS</h2>
@@ -398,6 +460,9 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
         <div class="row2 gap">
           <div class="set col tight"><span>SOUND FX</span><button class="btn alt tog" id="setSfx">ON</button></div>
           <div class="set col tight"><span>MUSIC</span><button class="btn alt tog" id="setMusic">ON</button></div>
+        <div class="row2 gap">
+          <div class="set col tight"><span>WALKING<br><span class="sm tiny">+10% POINTS</span></span><button class="btn alt tog" id="setWalk">ON</button></div>
+          <div class="set col tight"><span>AUTO FULL SCREEN</span><button class="btn alt tog" id="setFull">ON</button></div>
         </div>
         </div>
         <div class="sr">
@@ -408,6 +473,10 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
 
     </div>
   </main>
+  <div id="coach" hidden>
+    <div id="coachTxt"></div>
+    <div class="cb"><button class="btn grn" id="coachNext" hidden>NEXT</button><button class="btn alt" id="coachSkip">SKIP</button></div>
+  </div>
 </div>
 
 <script>
@@ -538,9 +607,22 @@ var ISPR={
   lamp:{pal:{o:'#b9770e',Y:'#ffd23f',W:'#fff6c7'},map:['....o....','..ooooo..','.oYYYYYo.','.oYWWWYo.','.oYWWWYo.','.oYYYYYo.','..ooooo..','...ooo...']},
   guard:{pal:{G:'#16a34a',R:'#e11d2b',s:'#f1c27d',E:INK,Y:'#ffd23f',K:'#3f3f46'},map:['....Y....','...GGG...','..GGGGG..','.RRRRRRR.','..sssss..','..sEsEs..','..sssss..','.GGGYGGG.','.GGGGGGG.','.GGGGGGG.','..KK.KK..']},
   cocoa:{pal:{R:'#dc2626',W:'#ffffff',b:'#7b4a24',S:'#cbd5e1',K:'#475569'},map:['.KKKKKKKKK.','KRRRRRRRRRK','KRWWWWWWWRK','KRWbbbbbWRK','KRWbbbbbWRK','KRWWWWWWWRK','KRRRRRRRRRK','KRRRSSSRRRK','KRRRKKKRRRK','KKKKKKKKKKK']},
+  skates:{pal:{W:'#ffffff',R:'#e11d2b',K:'#3f3f46',S:'#9aa5b1'},map:['.....RRR..','.....WWW..','.....WWW..','.WWWWWWWW.','WWWWWWWWWW','KKKKKKKKKK','.SS....SS.']},
+  santahat:{pal:{R:'#e11d2b',W:'#ffffff'},map:['.....RRR..','...RRRRRRW','..RRRRRRRW','.RRRRRRRR.','WWWWWWWWWW','WWWWWWWWWW']},
+  antlers:{pal:{B:'#8a5a22',h:'#7a4a21'},map:['B..B..B..B','BB.B..B.BB','.BBB..BBB.','..BBBBBB..','.hhhhhhhh.']},
+  elfsuit:{pal:{G:'#16a34a',Y:'#ffd23f',R:'#e11d2b'},map:['....Y.....','...GGG....','..GGGGG...','.GGGGGGG..','RRRRRRRRR.','.GGGGGGG..']},
   sock:{pal:{R:'#e11d2b',W:'#ffffff',Y:'#ffd23f'},map:['.WWWWW..','.WWWWW..','.RRRRR..','.RRRRR..','.RRRRR..','.RRRRRR.','RRRRRRRR','RRYYRRRR']}
 };
 Object.keys(ISPR).forEach(function(k){ISPR[k].spr=sprite(ISPR[k].map,{outline:true,pal:P(ISPR[k].pal)})});
+/* pest bosses that scurry along the counter */
+var BOSSPR={
+  rat:[
+   sprite(['.........GG...','........GPPG..','.GGGGGGGGGGGG.','GGGGGGGGGGGGGK','GGGGGGGGGGrGGK','GGGGGGGGGGGGWK','.GGGGGGGGGGG..','..LL......LL..','T.............'],{outline:true,pal:P({G:'#8b8f99',P:'#f5a3b0',K:'#1b1b22',r:'#ff2b2b',W:'#ffffff',L:'#5b5f69',T:'#f5a3b0'})}),
+   sprite(['.........GG...','........GPPG..','.GGGGGGGGGGGG.','GGGGGGGGGGGGGK','GGGGGGGGGGrGGK','GGGGGGGGGGGGWK','.GGGGGGGGGGG..','...LL....LL...','.T............'],{outline:true,pal:P({G:'#8b8f99',P:'#f5a3b0',K:'#1b1b22',r:'#ff2b2b',W:'#ffffff',L:'#5b5f69',T:'#f5a3b0'})})],
+  roach:[
+   sprite(['.K..........K.','..K........K..','...BBBBBBBB...','..BBLLBBLLBB..','.BBBBBBBBBBBB.','.BBBBBBBBBBBB.','..BBBBBBBBBB..','.K.K.K..K.K.K.'],{outline:true,pal:P({K:'#3b2410',B:'#8a4b1c',L:'#c9822f'})}),
+   sprite(['.K..........K.','..K........K..','...BBBBBBBB...','..BBLLBBLLBB..','.BBBBBBBBBBBB.','.BBBBBBBBBBBB.','..BBBBBBBBBB..','..K.K..K.K.K..'],{outline:true,pal:P({K:'#3b2410',B:'#8a4b1c',L:'#c9822f'})})]
+};
 
 /* ---- Mapecon Pest Control logo in 8-bit (title screen only) ---- */
 var GLY={
@@ -595,6 +677,7 @@ var HATS={
   santa:['.....RRRR.....','....RRRRRR....','...RRRRRRRRWW.','..WWWWWWWWWW..'],
   antler:['.B.B......B.B.','..BB......BB..','...B.hhhh.B...','...hhhhhhhh...'],
   hard:['....YYYYYY....','...YYYYYYYY...','..YYYYWWYYYY..','..YYYYYYYYYY..'],
+  elfg:['......Y.......','.....GGG......','....GGGGGG....','..RRRRRRRRRR..'],
   straw:['.....HHHH.....','....HHHHHH....','....RRRRRR....','.DDDDDDDDDDDD.']
 };
 var MOUTH={
@@ -620,7 +703,14 @@ function faceRows(kind,mood){
 /* looks: [hat, face, shirt, stripe, hatColor, hatDark, glove] ; a type picks from its pool using t.look */
 var BLK='#1b1b22',GRY='#aab4be';
 var LOOKS={
-  cust:[['straw','gl','#1b1b22','#3a3f4b','#e0c07a','#b8894a',null]],
+  cust:[
+    ['straw','gl','#1b1b22','#3a3f4b','#e0c07a','#b8894a',null],
+    ['santa','gl','#1b1b22','#3a3f4b','#e0c07a','#b8894a',null],
+    ['antler','gl','#1b1b22','#3a3f4b','#e0c07a','#b8894a',null],
+    ['elfg','gl','#16a34a','#dc2626','#e0c07a','#b8894a',null]
+  ],
+  santa:[['santa','bd','#d62828','#ffffff','#d62828','#9b1c1c','#ffffff']],
+  insp:[['hard','gl','#e5e7eb','#2563eb','#ffffff','#cbd5e1','#ffffff']],
   reg:[
     ['cap','gm',BLK,GRY,'#d62828','#9b1c1c',BLK],
     ['cap','m','#1f2f5a',GRY,'#d62828','#9b1c1c',BLK],
@@ -645,7 +735,7 @@ function personMap(type,mood,frame,act,L){
   if(type==='cust'){
     r.push('..PPCCffCCPP..');r.push('.PPPPPCCPPPPP.');r.push('.PPPLLPPPPPPP.');
     r.push('.APPPPPPPPPPA.');r.push('.APPPPPPPPPPA.');
-  }else if(type==='vip'){
+  }else if(type==='vip'||type==='insp'){
     r.push('..PPPPffPPPP..');r.push('.PPPPPRRPPPPP.');r.push('.SPPPPRRPPPPS.');
     r.push('.APPPPRRPPPPA.');r.push('.ASSSSSSSSSSA.');
   }else{
@@ -667,9 +757,9 @@ function person(type,mood,frame,skin,hair,opt){
   var key=[type,mood,frame,skin,hair,opt.act?1:0,opt.glove||'',opt.look|0].join('|');
   if(personCache[key])return personCache[key];
   var gl=opt.glove||L[6]||SKINS[skin];
-  var pal=P({s:SKINS[skin],f:SKINS[skin],h:type==='pat'?HAIRS[3]:HAIRS[hair],m:'#8a3b3b',E:INK,b:INK,K:'#1b1b2b',r:'#ff2b2b',
+  var pal=P({s:SKINS[skin],f:SKINS[skin],h:(type==='pat'||type==='santa')?HAIRS[3]:HAIRS[hair],m:'#8a3b3b',E:INK,b:INK,K:'#1b1b2b',r:'#ff2b2b',
     A:gl,B:type==='cust'?'#222':'#2b2b33',Y:L[4],R:type==='cust'?'#d62828':(L[0]==='santa'?'#d62828':'#e11d2b'),G:'#16a34a',W:'#ffffff',
-    P:L[2],S:L[3],L:'#e11d2b',w:'#ffffff',N:type==='cust'?'#1f2f5a':(type==='vip'?'#1e3a8a':'#232a3d'),C:L[3],g:'#bfe9ff',Q:'#101318',k:'#16161d',
+    P:L[2],S:L[3],L:'#e11d2b',w:'#ffffff',N:type==='cust'?'#1f2f5a':(type==='vip'?'#1e3a8a':(type==='santa'?'#7b1020':(type==='insp'?'#374151':'#232a3d'))),C:L[3],g:'#bfe9ff',Q:'#101318',k:'#16161d',
     H:L[4],D:L[5]});
   if(type==='sab'){pal.g='#7c3aed'}
   if(mood==='angry'){pal.s=pal.f='#f08a7a';if(!opt.glove&&!L[6])pal.A='#f08a7a'}
@@ -680,6 +770,7 @@ function person(type,mood,frame,skin,hair,opt){
 var ICONS={
   pause:['..........','.###..###.','.###..###.','.###..###.','.###..###.','.###..###.','.###..###.','.###..###.','.###..###.','..........'],
   play:['..........','.##.......','.####.....','.######...','.########.','.########.','.######...','.####.....','.##.......','..........'],
+  full:['###....###','#........#','#........#','..........','..........','..........','..........','#........#','#........#','###....###'],
   trophy:['.########.','##.####.##','##.####.##','##.####.##','.#.####.#.','..######..','...####...','....##....','...####...','..######..'],
   sound:['....#.....','...##..#..','..###...#.','#####.#.#.','#####.#.#.','#####.#.#.','..###...#.','...##..#..','....#.....','..........'],
   mute:['....#.....','...##.....','..###.....','#####.#..#','#####..##.','#####..##.','..###.#..#','...##.....','....#.....','..........'],
@@ -783,7 +874,7 @@ function applyMusic(){
 /* ================================================================
    SETTINGS, PLAYER, ACCOUNT (points, wallet, shop items)
 ================================================================ */
-var settings=Object.assign({music:true,sfx:true},jget('mcr.set',{}));
+var settings=Object.assign({music:true,sfx:true,walk:true,autoFull:true,outfit:''},jget('mcr.set',{}));
 function saveSettings(){jset('mcr.set',settings)}
 var DEPARTMENTS=['ACCOUNTING','ADMIN','HR','IT','MARKETING','OPERATIONS','PURCHASING','SALES','SERVICE','TECHNICIAN','MANAGEMENT','OTHER'];   /* edit this list to match your departments */
 var player={id:store.get('mcr.pid',''),name:store.get('mcr.name',''),dept:store.get('mcr.dept','')};
@@ -821,7 +912,11 @@ var SHOP=[
   {id:'lamp',  n:'ELF LAMP',         d:'LIGHTS UP THE CHEMICALS THE FIRST TECHNICIAN ASKED FOR.',       max:1,base:2000,g:1,  spr:'lamp'},
   {id:'guard', n:'SECURITY ELF',     d:'25% CHANCE, EACH LEVEL, TO BLOCK A NAUGHTY TECHNICIAN.',        max:3,base:1000,g:1.8,spr:'guard'},
   {id:'cocoa', n:'HOT COCOA MACHINE',d:'EVERY ORDER CALMS THE OTHERS. +6% PATIENCE EACH LEVEL.',        max:3,base:1200,g:1.8,spr:'cocoa'},
-  {id:'sock',  n:'LUCKY STOCKING',   d:'THE FIRST TECHNICIAN TO LEAVE IN EACH GAME COSTS NO HEART.',    max:1,base:2500,g:1,  spr:'sock'}
+  {id:'sock',  n:'LUCKY STOCKING',   d:'THE FIRST TECHNICIAN TO LEAVE IN EACH GAME COSTS NO HEART.',    max:1,base:2500,g:1,  spr:'sock'},
+  {id:'skates',n:'ELF SKATES',       d:'YOUR CUSTODIAN WALKS 20% FASTER, EACH LEVEL.',                  max:3,base:900, g:1.7,spr:'skates'},
+  {id:'o_santa',n:'SANTA HAT LOOK',  d:'JUST FOR STYLE. YOUR CUSTODIAN WEARS A SANTA HAT.',             max:1,base:1500,g:1,  spr:'santahat',cos:1,look:1},
+  {id:'o_antler',n:'REINDEER LOOK',  d:'JUST FOR STYLE. YOUR CUSTODIAN GROWS ANTLERS.',                 max:1,base:1800,g:1,  spr:'antlers', cos:1,look:2},
+  {id:'o_elf',n:'ELF SUIT LOOK',     d:'JUST FOR STYLE. A GREEN ELF OUTFIT AND HAT.',                   max:1,base:2500,g:1,  spr:'elfsuit', cos:1,look:3}
 ];
 function shopPrice(it){
   var lv=acct.items[it.id]||0;if(lv>=it.max)return 0;
@@ -857,9 +952,11 @@ var MOCK={
     var list=Object.keys(d).map(function(k){return {id:k,p:d[k]}}).filter(function(x){return x.p.total>0}).sort(function(a,b){return b.p.total-a.p.total||a.p.t-b.p.t});
     var top=list.slice(0,20).map(function(x,i){return{r:i+1,n:x.p.n,d:x.p.d||'',s:x.p.total,me:x.id===pid}});
     var idx=-1;list.forEach(function(x,i){if(x.id===pid)idx=i});
-    var rec=d[pid],used=rec&&rec.pd===manilaDate()?rec.pn:0;
+    var me0=d[pid],rec=d[pid],used=rec&&rec.pd===manilaDate()?rec.pn:0;
     var me=idx>=0?{r:idx+1,n:list[idx].p.n,d:list[idx].p.d,s:list[idx].p.total,w:list[idx].p.wallet,b:list[idx].p.best,g:list[idx].p.games,items:list[idx].p.items}:null;
-    return{board:top,me:me,total:list.length,tokens:Math.max(0,TOKENS_PER_DAY-used),max:TOKENS_PER_DAY,resetIn:Math.round(msToMidnight()/1000),prices:this.prices(me?me.items:{})};
+    var dm={};list.forEach(function(x){var k=x.p.d||'OTHER';(dm[k]=dm[k]||{d:k,s:0,n:0});dm[k].s+=x.p.total;dm[k].n++});
+    var depts=Object.keys(dm).map(function(k){return dm[k]}).sort(function(a,b){return b.s-a.s}).map(function(x,i){return{r:i+1,d:x.d,s:x.s,n:x.n,me:!!(me0&&me0.d===x.d)}});
+    return{board:top,depts:depts,me:me,total:list.length,tokens:Math.max(0,TOKENS_PER_DAY-used),max:TOKENS_PER_DAY,resetIn:Math.round(msToMidnight()/1000),prices:this.prices(me?me.items:{})};
   },
   call:function(fn,args){
     var self=this;
@@ -877,7 +974,7 @@ var MOCK={
         if(fn==='submitRun'){
           if(!p||p.open<1)return res({ok:false,error:'NO_RUN'});
           var pts=Math.floor(Number(q.points));if(!isFinite(pts)||pts<0||pts>80000)return res({ok:false,error:'BAD_SCORE'});
-          var nb=pts>p.best;p.total+=pts;p.wallet+=pts;if(nb)p.best=pts;p.games++;p.open--;p.n=q.name;p.d=q.dept||p.d;if(pts>0)p.t=Date.now();
+          var bn=Math.max(0,Math.min(2500,Math.floor(Number(q.bonus)||0)));var nb=pts>p.best;p.total+=pts+bn;p.wallet+=pts+bn;if(nb)p.best=pts;p.games++;p.open--;p.n=q.name;p.d=q.dept||p.d;if(pts>0)p.t=Date.now();
           jset('mcr.mock',d);var v=self.view(q.playerId,d);v.ok=true;v.isBestRun=nb;return res(v);
         }
         if(fn==='buyItem'){
@@ -915,7 +1012,8 @@ var TYPES={
   pat:{n:'SENIOR TECH', base:26,  mult:.9},
   imp:{n:'IN A HURRY',  base:9.5, mult:1.7},
   sab:{n:'NAUGHTY TECH',base:17,  mult:1.4},
-  vip:{n:'SUPERVISOR',  base:24,  mult:2.3}
+  vip:{n:'SUPERVISOR',  base:24,  mult:2.3},
+  santa:{n:'SANTA',     base:22,  mult:1.5}
 };
 /* level L starts after (L-1)*(L+3) orders have been served: 5, 12, 21, 32, 45 ... */
 function levelFor(n){var L=1;while(n>=L*(L+4))L++;return L}
@@ -939,6 +1037,7 @@ function pickType(L){
 var cv=$('#game'),ctx=cv.getContext('2d'),stage=$('#stage');
 var G={W:300,H:180,state:'title',prev:'play',time:0,runs:0,level:1,served:0,points:0,hearts:3,maxHearts:3,spotCount:2,
   techs:[],tray:[],fill:null,shelf:[],spills:{},floaters:[],parts:[],shake:0,flash:0,banner:null,spawnT:0,uid:0,act:0,
+  combo:0,bestCombo:0,rush:null,insp:null,boss:null,bonus:0,freeze:0,nextRush:75,nextSanta:40,cust:null,tut:null,gifts:0,rushServed:0,
   playTime:0,free:false,reason:'',cdT:0,shuf:0,trayShake:0,dispShake:0,runOpen:false,demoT:2,demoSp:0,wrongs:0,peak:0};
 
 function resetRun(demo){
@@ -948,6 +1047,7 @@ function resetRun(demo){
   G.spotCount=demo?3:spotsFor(1);
   var u=unlockedCount(G.level);G.shelf=[];
   for(var i=0;i<NSLOT;i++)G.shelf.push(i<u?i:-1);
+  G.combo=0;G.bestCombo=0;G.rush=null;G.insp=null;G.boss=null;G.bonus=0;G.freeze=0;G.nextRush=rnd(65,85);G.nextSanta=rnd(30,50);G.cust=null;G.tut=null;G.gifts=0;G.rushServed=0;
   G.spawnT=.5;G.playTime=0;G.free=own('sock')>0;G.act=0;G.shake=0;G.flash=0;G.shuf=0;G.demoT=2;G.demoSp=0;
 }
 function fillTime(){return 1.15*(1-.15*own('gloves'))}
@@ -963,9 +1063,10 @@ function freeSpot(){
 function makeRequest(type,L){
   var u=unlockedCount(L),maxN=L<3?2:L<6?3:4,n,pool=[],i;
   for(i=0;i<u;i++)pool.push(i);
-  if(type==='vip')n=rint(3,4);
+  if(type==='santa')n=rint(1,2);
+  else if(type==='vip')n=rint(3,4);
   else{n=1+Math.floor(Math.pow(Math.random(),1.15)*maxN);if(type==='pat')n=Math.max(1,n-1)}
-  n=clamp(n,1,maxN>=4||type==='vip'?4:maxN);
+  n=clamp(n,1,type==='santa'?2:(maxN>=4||type==='vip'?4:maxN));
   var req=[];
   for(var k=0;k<n;k++){
     var c;
@@ -1003,7 +1104,7 @@ function updateTechs(dt,live){
       if(Math.abs(dx)>.6){t.x+=Math.sign(dx)*Math.min(Math.abs(dx),115*dt);t.walking=true}
       else{t.x=tx;t.walking=false;if(t.state==='in')t.state='wait'}
       if(t.state==='wait'&&live){
-        t.p-=dt;
+        if(!(G.freeze>0))t.p-=dt;
         if(t.sab){t.sab.t-=dt;if(t.sab.t<=0)doSabotage(t)}
         if(t.p<=0){t.p=0;missed(t)}
       }
@@ -1014,9 +1115,12 @@ function updateTechs(dt,live){
   }
 }
 function missed(t){
-  leaveWith(t,'angry');sfx.leave();
+  leaveWith(t,'angry');
   var p=techPos(t);
-  if(G.state!=='play'){return}
+  if(t.type==='santa'){say(t,'HO HO... BYE!',1.2);return}
+  sfx.leave();
+  G.combo=0;
+  if(G.state!=='play'||G.tut){return}
   if(G.free){G.free=false;float(p.x,p.y-30,'STOCKING!','#ffd23f');say(t,'PHEW!',1);return}
   G.hearts--;G.shake=.35;G.flash=.3;sfx.heart();
   float(p.x,p.y-30,'-1 HEART','#ff5a6e');
@@ -1110,26 +1214,49 @@ function issue(t){
   if(!G.tray.length){G.trayShake=.3;sfx.full();say(t,'EMPTY TRAY!',1);return}
   if(matches(G.tray,t.req))serve(t);
   else{
-    G.wrongs++;t.p=Math.max(.5,t.p-t.maxP*.18);t.shake=.4;t.alert=.6;sfx.wrong();
+    G.wrongs++;G.combo=0;t.p=Math.max(.5,t.p-t.maxP*.18);t.shake=.4;t.alert=.6;sfx.wrong();
     var p=techPos(t);float(p.x,p.y-34,'WRONG!','#ff5a6e');say(t,'NOT MY ORDER!',1.2);
   }
 }
 function serve(t){
   var base=0;t.req.forEach(function(c){base+=CHEMS[c].v});
-  var n=t.req.length,frac=clamp(t.p/t.maxP,0,1);
-  var pts=Math.round(base*(1+.2*(n-1))*TYPES[t.type].mult*(1+.6*frac)*(1+.1*own('ribbon'))*(1+.04*(G.level-1)));
+  var n=t.req.length,frac=clamp(t.p/t.maxP,0,1),real=!G.tut;
+  /* combo: serve quickly (before half the patience is gone) and keep going */
+  if(frac>=.4)G.combo++;else G.combo=0;
+  if(G.combo>G.bestCombo)G.bestCombo=G.combo;
+  var cm=1+.1*Math.min(Math.max(G.combo-1,0),5);
+  var pts=Math.round(base*(1+.2*(n-1))*TYPES[t.type].mult*(1+.6*frac)*(1+.1*own('ribbon'))*(1+.04*(G.level-1))*cm*(G.rush?2:1)*(walkOn()?1.1:1));
   G.points+=pts;G.served++;G.tray=[];G.act=.25;
   leaveWith(t,'happy');
   var p=techPos(t);
-  float(p.x,p.y-34,'+'+pts,'#ffd23f');burst(p.x,p.y-14,'#ffd23f',12);burst(p.x,p.y-14,'#ff3b4f',6);
+  float(p.x,p.y-34,'+'+pts,G.rush?'#ff9ad5':'#ffd23f');burst(p.x,p.y-14,'#ffd23f',12);burst(p.x,p.y-14,'#ff3b4f',6);
+  if(G.combo>=3){float(p.x,p.y-44,'COMBO x'+G.combo+'!','#7dffb0')}
   sfx.serve();
   var cc=own('cocoa');
   if(cc)G.techs.forEach(function(o){if(o!==t&&o.state==='wait'){o.p=Math.min(o.maxP,o.p+o.maxP*.06*cc)}});
   if(cc)float(G.W/2,LY.counterY-16,'COCOA!','#d9a066');
   if(G.points>G.peak)G.peak=G.points;
+  if(t.type==='santa')giveGift(p);
+  if(real){
+    mTrack('serve',1);if(t.type==='vip')mTrack('vip',1);if(t.type==='sab')mTrack('sab',1);
+    if(G.combo>=2)mTrack('combo',G.combo,true);
+    if(G.rush){G.rushServed++;mTrack('rush',1)}
+    lifeAdd('served',1);
+    if(G.combo>=5)badge('c5');if(G.combo>=10)badge('c10');
+    if(G.boss)bossHit();
+  }
   var L=levelFor(G.served);
-  if(L>G.level)levelUp(L);
+  if(L>G.level&&!G.tut)levelUp(L);
   updateHud(true);
+}
+/* Santa's gift: a heart, bonus points, or frozen patience */
+function giveGift(p){
+  var r=Math.random(),msg,col='#ffd23f';
+  if(r<.4&&G.hearts<G.maxHearts){G.hearts++;msg='GIFT: +1 HEART!';col='#ff5a6e';updateHud(true)}
+  else if(r<.8){var b=150+30*G.level;G.points+=b;msg='GIFT: +'+b+' POINTS!'}
+  else{G.freeze=10;msg='GIFT: TIME FREEZE!';col='#59e0ff'}
+  float(p.x,p.y-54,msg,col);sfx.best();burst(p.x,p.y-20,'#ffffff',16);burst(p.x,p.y-20,'#ff3b4f',8);
+  if(!G.tut){mTrack('gift',1);badge('gift')}
 }
 function levelUp(L){
   var before=unlockedCount(G.level);
@@ -1138,9 +1265,111 @@ function levelUp(L){
   for(var i=before;i<u;i++)G.shelf[i]=i;
   G.banner={t:2.6,text:'LEVEL '+L,sub:u>before?('NEW: '+CHEMS[u-1].n):(L>=3&&L<=5?'MORE TECHNICIANS!':'HARDER AND FASTER!'),spr:u>before?CHEMS[u-1].big:null};
   sfx.level();
-  /* a fresh round of fun */
   burst(G.W/2,G.H*.3,'#ffd23f',20);
+  if(!G.tut){mTrack('level',L,true);if(L>=5)badge('lv5');if(L>=10)badge('lv10')}
+  /* boss waves every 4 levels, safety inspections every 3 levels */
+  if(!G.tut&&!G.boss&&L%4===0)setTimeout(function(){if(G.state==='play'&&!G.boss)startBoss(L)},2600);
+  else if(!G.tut&&!G.boss&&!G.insp&&L%3===0)setTimeout(function(){if(G.state==='play'&&!G.boss&&!G.insp)startInsp(L)},2600);
 }
+
+/* ---------------- the custodian walks (or not, if WALKING is OFF) ---------------- */
+function walkOn(){return settings.walk!==false}
+function custHome(){return{x:LY.custX,y:LY.custFeet}}
+function custSpot(pos){
+  var r=LY.slotRect(pos);
+  if(LY.mode==='stack')return{x:clamp(Math.round(r.x+r.w/2),LY.roomX+12,G.W-12),y:LY.roomY+LY.roomH-3};
+  return{x:LY.shelfX-10,y:clamp(Math.round(r.y+r.h/2),LY.roomY+24,LY.roomY+LY.roomH-3)};
+}
+function ensureCust(){var h=custHome();if(!G.cust)G.cust={x:h.x,y:h.y,q:[],w:false,fr:0,dust:0};return G.cust}
+function custSpeed(){return 150*(1+.2*own('skates'))}
+function runAct(a){
+  if(a.k==='pick')pickSlot(a.pos);
+  else if(a.k==='issue'){if(a.t&&(a.t.state==='wait'||a.t.state==='in'))issue(a.t)}
+  else if(a.k==='auto')autoIssue();
+}
+function walkCmd(a){
+  if(G.state!=='play')return;
+  if(!walkOn()){runAct(a);return}
+  var c=ensureCust();
+  if(c.q.length>=4)c.q.shift();
+  c.q.push(a);
+}
+function stepWalk(dt){
+  var c=ensureCust();
+  if(!walkOn()){var h=custHome();c.x=h.x;c.y=h.y;c.w=false;c.q.length=0;return}
+  if(!c.q.length){c.w=false;return}
+  var a=c.q[0],sp=a.k==='pick'?custSpot(a.pos):custHome(),dx=sp.x-c.x,dy=sp.y-c.y,d=Math.hypot(dx,dy);
+  if(d<=2){c.x=sp.x;c.y=sp.y;c.w=false;c.q.shift();runAct(a);return}
+  var st=Math.min(d,custSpeed()*dt);c.x+=dx/d*st;c.y+=dy/d*st;c.w=true;c.fr+=dt*10;
+  c.dust-=dt;if(c.dust<=0){c.dust=.09;burst(c.x,c.y,'#e8eef2',1)}
+}
+
+/* ---------------- bonus events ---------------- */
+function startRush(){
+  G.rush={t:18};G.nextRush=rnd(75,105);
+  G.banner={t:2.4,text:'XMAS RUSH!',sub:'DOUBLE POINTS FOR 18 SECONDS!',spr:null};sfx.level();
+  if(G.level>=2&&G.nextSanta>6)G.nextSanta=5;
+}
+function startInsp(L){
+  G.insp={t:14};
+  G.banner={t:2.4,text:'INSPECTION!',sub:'NO SPILLS AND A TIDY TRAY FOR 14 SECONDS',spr:null};sfx.sabo();
+}
+function inspStatus(){
+  var spills=false,k;for(k in G.spills)spills=true;
+  var need=[];liveTechs().forEach(function(t){need=need.concat(t.req)});
+  var tidy=G.tray.every(function(c){var i=need.indexOf(c);if(i>=0){need.splice(i,1);return true}return false});
+  return{spills:!spills,tidy:tidy};
+}
+function inspStep(dt){
+  var I=G.insp;I.t-=dt;
+  if(I.t>0)return;
+  var st=inspStatus(),ok=st.spills&&st.tidy;G.insp=null;
+  if(ok){
+    var b=250+60*G.level;G.points+=b;if(G.points>G.peak)G.peak=G.points;
+    G.banner={t:2.4,text:'CERTIFIED!',sub:'SAFETY BONUS +'+b+' POINTS',spr:null};sfx.best();
+    burst(G.W/2,G.H*.3,'#7dffb0',20);mTrack('insp',1);badge('insp');updateHud(true);
+  }else{G.banner={t:2.2,text:'FAILED',sub:st.spills?'KEEP YOUR TRAY TIDY NEXT TIME':'CLEAN THE SPILLS NEXT TIME',spr:null};sfx.wrong()}
+}
+function startBoss(L){
+  var rat=((L/4)|0)%2===1;
+  G.boss={kind:rat?'rat':'roach',n:rat?'RAT KING':'ROACH BOSS',t:32,need:4+Math.floor(L/4),hit:0,x:-20,dir:1};
+  G.banner={t:2.6,text:rat?'RAT KING!':'ROACH BOSS!',sub:'SERVE '+G.boss.need+' ORDERS IN 32 SECONDS!',spr:null};sfx.sabo();
+}
+function bossHit(){
+  var B=G.boss;if(!B)return;B.hit++;
+  var p={x:B.x,y:LY.counterY-6};float(p.x,p.y-8,'HIT!','#ff5a6e');burst(p.x,p.y,'#ffffff',8);
+  if(B.hit>=B.need){
+    var b=300*Math.max(1,Math.floor(G.level/2));G.points+=b;if(G.points>G.peak)G.peak=G.points;
+    G.boss=null;G.banner={t:2.6,text:'BOSS DOWN!',sub:'BONUS +'+b+' POINTS',spr:null};sfx.best();
+    burst(G.W/2,G.H*.3,'#ffd23f',26);mTrack('boss',1);badge('boss');
+    if(G.hearts<G.maxHearts){G.hearts++;float(G.W/2,LY.counterY-20,'+1 HEART','#ff5a6e')}
+    updateHud(true);
+  }
+}
+function bossStep(dt){
+  var B=G.boss;B.t-=dt;
+  B.x+=B.dir*46*dt;if(B.x>G.W-10){B.x=G.W-10;B.dir=-1}if(B.x<10){B.x=10;B.dir=1}
+  if(B.t<=0){
+    G.boss=null;G.banner={t:2.6,text:'IT ESCAPED!',sub:'THE PESTS MADE A MESS!',spr:null};sfx.sabo();
+    shuffleShelf();
+    var u=unlockedCount(G.level),free=[],i;for(i=0;i<u;i++)if(!G.spills[i])free.push(i);
+    for(i=0;i<2&&free.length;i++){var k=rint(0,free.length-1),sl=free.splice(k,1)[0];G.spills[sl]={taps:3}}
+    G.techs.forEach(function(t){if(t.state==='wait')t.p=Math.max(1,t.p*.8)});
+  }
+}
+function stepEvents(dt){
+  if(G.freeze>0)G.freeze-=dt;
+  if(G.rush){G.rush.t-=dt;if(G.rush.t<=0){G.rush=null}}
+  else if(!G.boss&&!G.insp&&G.state==='play'){G.nextRush-=dt;if(G.nextRush<=0)startRush()}
+  G.nextSanta-=dt;
+  if(G.nextSanta<=0){
+    if(G.level>=2&&liveTechs().length<G.spotCount&&!G.techs.some(function(t){return t.type==='santa'&&(t.state==='in'||t.state==='wait')}))spawnTech('santa');
+    G.nextSanta=rnd(55,85);
+  }
+  if(G.insp)inspStep(dt);
+  if(G.boss)bossStep(dt);
+}
+
 function autoIssue(){
   var m=liveTechs().filter(function(t){return matches(G.tray,t.req)})[0];
   if(m)issue(m);else if(G.tray.length){G.trayShake=.3;sfx.wrong()}
@@ -1159,6 +1388,7 @@ function stepPlay(dt){
   G.playTime+=dt;
   if(G.act>0)G.act-=dt;
   if(G.shuf>0)G.shuf-=dt;
+  stepWalk(dt);
   if(G.fill){
     G.fill.t+=dt;
     if(G.fill.t>=G.fill.dur){
@@ -1166,13 +1396,15 @@ function stepPlay(dt){
       G.fill=null;
     }
   }
+  if(G.tut&&!G.tut.practice){tutStep(dt);updateTechs(dt,false);return}
   /* new technicians */
   G.spawnT-=dt;
   var live=liveTechs().length;
   if(G.spawnT<=0||live===0&&G.spawnT<=1.4){
-    if(live<G.spotCount){spawnTech();G.spawnT=spawnGap(G.level)*rnd(.8,1.2)}
+    if(live<G.spotCount){spawnTech();G.spawnT=spawnGap(G.level)*rnd(.8,1.2)*(G.rush?.55:1)*(G.boss?.6:1)}
     else G.spawnT=.4;
   }
+  if(!G.tut)stepEvents(dt);
   updateTechs(dt,true);
 }
 function dieNow(why){
@@ -1182,8 +1414,8 @@ function dieNow(why){
 
 /* ---------------- run control ---------------- */
 function beginRun(){
-  G.runs++;resetRun(false);G.state='countdown';G.cdT=3;G.cdLast=4;G.runOpen=true;G.peak=0;
-  hideAll();syncHudButtons();updateHud(true);applyMusic();
+  G.runs++;resetRun(false);coachHide();G.state='countdown';G.cdT=3;G.cdLast=4;G.runOpen=true;G.peak=0;
+  hideAll();syncHudButtons();updateHud(true);applyMusic();fsReminder();
 }
 function pauseGame(){
   if(G.state==='play'||G.state==='countdown'){G.prev=G.state;G.state='paused';syncHudButtons();openPanel('pause',true)}
@@ -1192,7 +1424,7 @@ function resumeGame(){
   if(G.state==='paused'){G.state=G.prev||'play';syncHudButtons();applyMusic()}
 }
 function toMenu(){
-  abandonRun();
+  abandonRun();coachHide();
   G.state='title';resetRun(true);hideAll();updateHud(true);syncHudButtons();
   openPanel('title',true);
 }
@@ -1375,9 +1607,9 @@ function drawCounter(){
   for(x=0;x<W;x+=24)R(x,y+5,1,h-9,'#6b4220');
   for(x=0;x<W;x+=6){R(x,y+h-3,3,3,'#e11d2b');R(x+3,y+h-3,3,3,'#ffffff')}
   /* things the player bought stand on the counter */
-  var slots=SHOP.length,need=null;
+  var CL=SHOP.filter(function(q){return !q.cos}),slots=CL.length,need=null;
   for(var i=0;i<slots;i++){
-    var it=SHOP[i],lv=own(it.id);if(!lv)continue;
+    var it=CL[i],lv=own(it.id);if(!lv)continue;
     var sp=ISPR[it.spr].spr,cx=Math.round(W*(i+.5)/slots),by=y+3;
     if(it.id==='candy'){
       for(var k=0;k<Math.min(lv,5);k++)SP(sp,cx-6-(Math.min(lv,5)-1)*2+k*4,by-sp.height+1-((k%2)?1:0));
@@ -1391,7 +1623,7 @@ function drawCounter(){
       if(glow){ctx.globalAlpha=.22+.1*Math.sin(G.time*4);R(cx-9,by-sp.height-3,18,sp.height+5,'#ffe27a');ctx.globalAlpha=1}
       SP(sp,cx-sp.width/2,by-sp.height+1);
     }else SP(sp,cx-sp.width/2,by-sp.height+1);
-    for(var p=0;p<lv&&SHOP[i].max>1;p++)R(cx-(lv*3-1)/2+p*3,y+6,2,2,'#ffd23f');     /* level dots on the counter face */
+    for(var p=0;p<lv&&CL[i].max>1;p++)R(cx-(lv*3-1)/2+p*3,y+6,2,2,'#ffd23f');     /* level dots on the counter face */
   }
 }
 function drawRoomFloor(){
@@ -1474,13 +1706,46 @@ function drawTray(){
   TXT('CLEAR',t.x+t.w/2,t.y+t.h+3,'#ffe9c2',{al:'c'});
 }
 function drawCustodian(){
-  var x=LY.custX,feet=LY.custFeet;
-  var mood=G.shake>0?'angry':(G.state==='play'&&G.act>0?'happy':'happy');
-  var bob=((G.time*3)|0)%2?1:0;
+  var c=G.cust,h=custHome(),x=h.x,feet=h.y,fr=0,walking=false;
+  if(c&&walkOn()&&G.state!=='title'){x=c.x;feet=c.y;walking=c.w;fr=walking?(((c.fr)|0)%2):0}
+  var mood=G.shake>0?'angry':'happy';
+  var bob=walking?0:(((G.time*3)|0)%2?1:0);
   var glove=own('gloves')?'#22c55e':null;
-  var sp=person('cust',mood,0,1,0,{act:G.act>0,glove:glove});
+  var sp=person('cust',mood,fr,1,0,{act:G.act>0&&!walking,glove:glove,look:custLook()});
   R(x-8,feet-1,16,3,'rgba(0,0,0,.28)');
   SP(sp,x-sp.width/2,feet-sp.height+2+bob);
+  if(own('skates')){R(x-5,feet+1,3,1,'#e11d2b');R(x+2,feet+1,3,1,'#e11d2b');R(x-5,feet+2,3,1,'#cbd5e1');R(x+2,feet+2,3,1,'#cbd5e1')}
+  if(c&&c.q.length&&G.state==='play'){TXT('x'+c.q.length,x+9,feet-sp.height+2,'#ffffff',{ol:INK})}
+}
+function drawBossPest(){
+  var B=G.boss;if(!B||G.state==='title')return;
+  var fr=((G.time*8)|0)%2,sp=BOSSPR[B.kind][fr];
+  var x=Math.round(B.x-sp.width/2),y=LY.counterY-sp.height+4;
+  R(x+1,LY.counterY+2,sp.width-2,2,'rgba(0,0,0,.3)');
+  if(B.dir<0){ctx.save();ctx.translate(Math.round(B.x),0);ctx.scale(-1,1);ctx.drawImage(sp,-Math.round(sp.width/2),y);ctx.restore()}
+  else ctx.drawImage(sp,x,y);
+  var w=24,bx=Math.round(B.x-w/2),by=y-5;
+  R(bx-1,by-1,w+2,4,INK);R(bx,by,w,2,'#5a1a1a');R(bx,by,Math.round(w*(1-B.hit/B.need)),2,'#ff3b3b');
+}
+function drawInspector(){
+  if(!G.insp||G.state==='title')return;
+  var sp=person('insp','neutral',0,0,0,{look:0}),x=10,feet=LY.feetY;
+  R(x-8,feet-1,16,3,'rgba(0,0,0,.25)');SP(sp,x-sp.width/2,feet-sp.height+2);
+  var ok=inspStatus();
+  R(x+7,feet-12,7,9,INK);R(x+8,feet-11,5,7,'#fffdf2');R(x+9,feet-9,3,1,ok.spills?'#2fbf71':'#e11d2b');R(x+9,feet-7,3,1,ok.tidy?'#2fbf71':'#e11d2b');
+}
+var TUT_HL_T=0;
+function drawTutHL(){
+  if(!G.tut||G.tut.practice||G.state!=='play')return;
+  var st=TUTSTEPS[G.tut.step];if(!st||!st.hl)return;
+  var list=st.hl()||[],on=((G.time*5)|0)%2;
+  list.forEach(function(r){
+    if(!r)return;
+    var c=on?'#ffd23f':'#ff7b00',x=Math.round(r.x)-1,y=Math.round(r.y)-1,w=Math.round(r.w)+2,h=Math.round(r.h)+2;
+    R(x,y,w,2,c);R(x,y+h-2,w,2,c);R(x,y,2,h,c);R(x+w-2,y,2,h,c);
+    var ax=Math.round(x+w/2);var ay=y-6-(((G.time*4)|0)%2);
+    R(ax-3,ay,7,1,c);R(ax-2,ay+1,5,1,c);R(ax-1,ay+2,3,1,c);R(ax,ay+3,1,1,c);
+  });
 }
 function drawTechs(){
   var list=G.techs.slice().sort(function(a,b){return a.spot-b.spot});
@@ -1592,18 +1857,22 @@ function render(){
   drawWall();
   drawTechs();
   drawCounter();
+  drawBossPest();
   drawRoomFloor();
   drawBottomDecor();
   drawShelf();
   drawDispenser();
   drawTray();
   drawCustodian();
+  drawInspector();
   drawBubbles();
   drawEffects();
   drawBanner();
+  drawTutHL();
   drawHint();
   drawCountdown();
   ctx.restore();
+  updateEvTag();
   if(G.flash>0){ctx.globalAlpha=clamp(G.flash,0,.35);R(0,0,W,H,'#ff1a2e');ctx.globalAlpha=1}
 }
 
@@ -1685,6 +1954,7 @@ function submitName(){
 /* ---------------- start flow: name -> daily plays info -> run ---------------- */
 function proceedToPlay(){
   audio.unlock();
+  if(!store.get('mcr.tutDone','')&&!store.get('mcr.seen','')){startTutorial();return}
   tokRoll();
   if(tok.left<=0){tokMode='none';openPanel('tokens',true);return}
   if(!player.name||!player.dept){askName('play');return}
@@ -1756,6 +2026,7 @@ function startRunFlow(){
 
 /* ---------------- leaderboard ---------------- */
 var lastBoard=jget('mcr.board',null);
+var lbMode='players';
 function renderBoard(d,note){
   var ul=$('#lbList');ul.innerHTML='';
   function li(cls,html){var e=document.createElement('li');e.className=cls||'';if(html)e.appendChild(html);ul.appendChild(e);return e}
@@ -1766,7 +2037,11 @@ function renderBoard(d,note){
       e.appendChild(sp)});
     ul.appendChild(e);
   }
-  if(!d||!d.board||!d.board.length){var m=document.createElement('span');m.textContent='NO POINTS YET. BE THE FIRST TO EARN SOME!';li('msg',m)}
+  $('#lbSub').textContent=lbMode==='dept'?'ALL POINTS FROM EVERYONE IN THE DEPARTMENT':'ALL MAPECON POINTS EVER EARNED';
+  if(lbMode==='dept'){
+    if(!d||!d.depts||!d.depts.length){var m0=document.createElement('span');m0.textContent='NO DEPARTMENT POINTS YET.';li('msg',m0)}
+    else d.depts.forEach(function(x){row(x.r,x.d,x.s,x.me,x.n+(x.n===1?' PLAYER':' PLAYERS')+' - AVG '+fmtN(x.s/x.n))});
+  }else if(!d||!d.board||!d.board.length){var m=document.createElement('span');m.textContent='NO POINTS YET. BE THE FIRST TO EARN SOME!';li('msg',m)}
   else{
     var inTop=false;
     d.board.forEach(function(b){row(b.r,b.n,b.s,b.me,b.d);if(b.me)inTop=true});
@@ -1784,7 +2059,7 @@ function refreshBoard(){
 
 /* ---------------- saving a run (with offline retry) ---------------- */
 function sendRun(send){
-  return api('submitRun',{playerId:player.id,name:player.name,dept:player.dept,points:send.points,served:send.served,level:send.level,durationMs:send.durationMs}).then(function(r){
+  return api('submitRun',{playerId:player.id,name:player.name,dept:player.dept,points:send.points,bonus:send.bonus||0,served:send.served,level:send.level,durationMs:send.durationMs}).then(function(r){
     if(r&&r.ok){lastBoard=r;jset('mcr.board',r);adoptView(r);tokFromServer(r);return r}
     return{error:r&&r.error||'ERROR'};
   });
@@ -1792,7 +2067,7 @@ function sendRun(send){
 function submitCurrentRun(){
   if(!G.runOpen)return Promise.resolve({skipped:true});
   G.runOpen=false;
-  var send={points:G.points,durationMs:Math.round(G.playTime*1000),served:G.served,level:G.level};
+  var send={points:G.points,bonus:G.bonus,durationMs:Math.round(G.playTime*1000),served:G.served,level:G.level};
   if(!store.get('mcr.seen','')&&G.served>=1)store.set('mcr.seen','1');
   return sendRun(send).catch(function(){
     var q=jget('mcr.pending',[]);q.push(send);jset('mcr.pending',q);return{offline:true};
@@ -1811,9 +2086,10 @@ function abandonRun(){
 /* ---------------- game over ---------------- */
 function gameOver(){
   G.state='over';syncHudButtons();
-  var pts=G.points;
+  var pts=G.points+G.bonus,bn=G.bonus;
   $('#overWhy').textContent=G.reason||'GAME OVER';
   $('#overScore').textContent=fmtN(pts);
+  $('#overBonus').textContent=bn?('INCLUDES +'+fmtN(bn)+' MISSION BONUS'):'';
   $('#overLv').textContent=G.level;$('#overServed').textContent=G.served;
   $('#overTotal').textContent='...';$('#overWallet').textContent='...';
   $('#overNew').textContent='';
@@ -1858,6 +2134,8 @@ function renderShop(){
     li.appendChild(inf);
     var btn=document.createElement('button');btn.className='btn buy'+(maxed?' alt':' grn');
     btn.setAttribute('data-item',it.id);
+    if(it.cos&&lv>=1){btn.className='btn buy alt';btn.innerHTML=settings.outfit===it.id?'TAKE<br>OFF':'WEAR';btn.disabled=false;
+      btn.addEventListener('click',function(){click();settings.outfit=settings.outfit===it.id?'':it.id;saveSettings();renderShop()});li.appendChild(btn);ul.appendChild(li);return}
     if(maxed){btn.textContent='MAX';btn.disabled=true}
     else{btn.innerHTML='BUY<br>'+fmtN(price);btn.disabled=!player.id||acct.wallet<price}
     btn.addEventListener('click',function(){buyItem(it)});
@@ -1881,6 +2159,8 @@ function syncSettingsUI(){
   $('#setName').textContent=player.name?(player.name+(player.dept?' / '+player.dept:'')):'(NOT SET)';
   $('#setSfx').textContent=settings.sfx?'ON':'OFF';
   $('#setMusic').textContent=settings.music?'ON':'OFF';
+  $('#setWalk').textContent=settings.walk!==false?'ON':'OFF';
+  $('#setFull').textContent=settings.autoFull!==false?'ON':'OFF';
   var nb=$('#setNew');nb.textContent='NEW PLAYER';nb.dataset.arm='';
 }
 function toggleSound(){
@@ -1894,6 +2174,20 @@ function toggleSound(){
 ================================================================ */
 function on(id,fn){$(id).addEventListener('click',fn)}
 on('#bStart',function(){click();proceedToPlay()});
+on('#bTut',function(){click();startTutorial()});
+on('#bMis',function(){click();openPanel('miss')});
+on('#misClose',function(){click();closePanel()});
+on('#hwTut',function(){click();startTutorial()});
+on('#tdStart',function(){click();hideAll();proceedToPlay()});
+on('#tdMore',function(){click();startPractice()});
+on('#tdMenu',function(){click();hideAll();openPanel('title',true)});
+on('#coachNext',function(){click();tutNext()});
+on('#coachSkip',function(){click();tutFinish()});
+on('#bFull',function(){toggleFull()});
+on('#lbTabP',function(){click();lbMode='players';$('#lbTabP').setAttribute('aria-pressed','true');$('#lbTabD').setAttribute('aria-pressed','false');renderBoard(lastBoard)});
+on('#lbTabD',function(){click();lbMode='dept';$('#lbTabP').setAttribute('aria-pressed','false');$('#lbTabD').setAttribute('aria-pressed','true');renderBoard(lastBoard)});
+on('#setWalk',function(){click();settings.walk=settings.walk===false;saveSettings();syncSettingsUI()});
+on('#setFull',function(){click();settings.autoFull=settings.autoFull===false;saveSettings();syncSettingsUI();if(settings.autoFull&&!isFull())fsReminder()});
 on('#bBoard',function(){click();openPanel('board')});
 on('#bHow',function(){click();openPanel('how')});
 on('#bShop',function(){click();openPanel('shop')});
@@ -1915,7 +2209,8 @@ on('#paResume',function(){click();hideAll();resumeGame()});
 on('#paBoard',function(){click();openPanel('board')});
 on('#paShop',function(){click();openPanel('shop')});
 on('#paSet',function(){click();openPanel('settings')});
-on('#paRestart',function(){click();hideAll();abandonRun();G.state='title';startRunFlow()});
+on('#paRestart',function(){click();if(G.tut){hideAll();startTutorial();return}hideAll();abandonRun();G.state='title';startRunFlow()});
+on('#paTut',function(){click();hideAll();startTutorial()});
 on('#paQuit',function(){click();toMenu()});
 on('#ovAgain',function(){click();if(tok.left<=0){tokMode='none';openPanel('tokens');return}proceedToPlay()});
 on('#ovBoard',function(){click();openPanel('board')});
@@ -1929,7 +2224,7 @@ on('#setNew',function(){
   var b=$('#setNew');click();
   if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='TAP AGAIN';return}
   abandonRun();
-  player={id:'',name:'',dept:''};['mcr.pid','mcr.name','mcr.dept','mcr.pending','mcr.board'].forEach(function(k){store.del(k)});
+  player={id:'',name:'',dept:''};['mcr.pid','mcr.name','mcr.dept','mcr.pending','mcr.board','mcr.tutDone'].forEach(function(k){store.del(k)});
   lastBoard=null;resetAcct();tok.date='';tokRoll();
   G.state='title';resetRun(true);updateHud(true);hideAll();askName('title');
 });
@@ -1949,13 +2244,13 @@ function tapAt(x,y){
     var r=LY.techRect(t);
     if(inRect(x,y,r)){var d=Math.abs(x-t.x);if(d<bd){bd=d;best=t}}
   });
-  if(best){issue(best);return}
+  if(best){walkCmd({k:'issue',t:best});return}
   if(inRect(x,y,LY.trashRect,2)){clearTray();return}
   var tr=LY.trayRect;
   if(inRect(x,y,tr)){removeTray(Math.floor((x-tr.x-1)/17));return}
   for(var i=0;i<LY.cols*LY.rows&&i<NSLOT;i++){
     var s=LY.slotRect(i);
-    if(inRect(x,y,s)){G.hot={pos:i,t:.12};pickSlot(i);return}
+    if(inRect(x,y,s)){G.hot={pos:i,t:.12};walkCmd({k:'pick',pos:i});return}
   }
 }
 cv.addEventListener('pointerdown',function(e){
@@ -1969,8 +2264,8 @@ window.addEventListener('keydown',function(e){
   var k=e.key;
   if(G.state==='play'&&!overlay.classList.contains('on')){
     var map={'1':0,'2':1,'3':2,'4':3,'5':4,'6':5,'7':6,'8':7,'9':8,'0':9,'-':10,'=':11};
-    if(k in map){e.preventDefault();var s=map[k];if(s<LY.cols*LY.rows){G.hot={pos:s,t:.12};pickSlot(s)}return}
-    if(k===' '||k==='Enter'){e.preventDefault();autoIssue();return}
+    if(k in map){e.preventDefault();var s=map[k];if(s<LY.cols*LY.rows){G.hot={pos:s,t:.12};walkCmd({k:'pick',pos:s})}return}
+    if(k===' '||k==='Enter'){e.preventDefault();walkCmd({k:'auto'});return}
     if(k==='Backspace'||k==='Delete'){e.preventDefault();clearTray();return}
   }
   if(k==='Escape'||k==='p'||k==='P'){
@@ -2030,9 +2325,9 @@ function boot(){
   $$('[data-xi]').forEach(function(el){var sp=xsprite(el.dataset.xi),sc=2;el.style.width=sp.width*sc+'px';el.style.height=sp.height*sc+'px';el.style.backgroundImage='url('+scaled(sp,sc).toDataURL()+')'});
   bigTree=xsprite('tree',null,true);XGIFT=xsprite('gift',null,true);
   var maps={jug:CHEMS[0].spr,cust:person('cust','happy',0,1,0),tech:person('reg','happy',0,0,0),sab:person('sab','happy',0,0,0),vip:person('vip','happy',0,2,1),
-    heart:SPR.heartOn,coin:SPR.coin,star:SPR.starOn,fum:CHEMS[11].spr};
+    santa:person('santa','happy',0,0,3),insp:person('insp','happy',0,0,0),heart:SPR.heartOn,coin:SPR.coin,star:SPR.starOn,fum:CHEMS[11].spr};
   $$('img[data-spr]').forEach(function(im){var s=maps[im.dataset.spr];im.src=scaled(s,Math.max(2,Math.floor(40/Math.max(s.width,s.height)))).toDataURL()});
-  syncHudButtons();
+  syncHudButtons();syncFullBtn();misRoll();
   fit();
   ctx.imageSmoothingEnabled=false;
   resetRun(true);G.state='title';updateHud(true);
@@ -2046,10 +2341,254 @@ var fontReady=(document.fonts&&document.fonts.load)?Promise.race([document.fonts
 fontReady.then(boot,boot);
 
 /* handy for testing / debugging in the browser console */
-window.MCR={clearTray:clearTray,get acct(){return acct},get player(){return player},person:person,ISPR:ISPR,tok:tok,G:G,settings:settings,SHOP:SHOP,CHEMS:CHEMS,TYPES:TYPES,own:own,startRunFlow:startRunFlow,tokRoll:tokRoll,
+window.MCR={startTutorial:startTutorial,tutGo:tutGo,startPractice:startPractice,walkCmd:walkCmd,startRush:startRush,dieNow:dieNow,startBoss:startBoss,startInsp:startInsp,giveGift:giveGift,mis:function(){return misRoll()},get badges(){return badges},renderMissions:renderMissions,toggleFull:toggleFull,clearTray:clearTray,get acct(){return acct},get player(){return player},person:person,ISPR:ISPR,tok:tok,G:G,settings:settings,SHOP:SHOP,CHEMS:CHEMS,TYPES:TYPES,own:own,startRunFlow:startRunFlow,tokRoll:tokRoll,
   spawnTech:spawnTech,issue:issue,pickSlot:pickSlot,tapAt:tapAt,stepPlay:stepPlay,levelFor:levelFor,levelUp:levelUp,beginRun:beginRun,
   matches:matches,doSabotage:doSabotage,LY:function(){return LY},fit:fit,dieNow:dieNow,serve:serve,missed:missed,makeRequest:makeRequest,shuffleShelf:shuffleShelf,
   fillTime:fillTime,renderShop:renderShop,adoptView:adoptView,gameOver:gameOver,sendRun:sendRun};
+
+/* ================================================================
+   EXTRAS: tutorial, missions + badges, event tag, full screen, outfits
+================================================================ */
+
+/* ---------------- outfits ---------------- */
+function custLook(){
+  var it=SHOP.filter(function(x){return x.id===settings.outfit})[0];
+  return it&&own(it.id)?it.look:0;
+}
+
+/* ---------------- lifetime counters + badges (kept on this device) ---------------- */
+var LIFE=jget('mcr.life',{served:0});
+var badges=jget('mcr.badges',{});
+var BADGES=[
+  {id:'first',n:'FIRST ORDER',d:'SERVE YOUR FIRST ORDER'},
+  {id:'s50',n:'50 ORDERS',d:'SERVE 50 ORDERS IN TOTAL'},
+  {id:'s250',n:'250 ORDERS',d:'SERVE 250 ORDERS IN TOTAL'},
+  {id:'c5',n:'COMBO x5',d:'SERVE 5 ORDERS IN A ROW, FAST'},
+  {id:'c10',n:'COMBO x10',d:'SERVE 10 ORDERS IN A ROW, FAST'},
+  {id:'lv5',n:'LEVEL 5',d:'REACH LEVEL 5'},
+  {id:'lv10',n:'LEVEL 10',d:'REACH LEVEL 10'},
+  {id:'boss',n:'BOSS SLAYER',d:'DEFEAT A PEST BOSS'},
+  {id:'insp',n:'SAFETY STAR',d:'PASS A SAFETY INSPECTION'},
+  {id:'gift',n:"SANTA'S FRIEND",d:'OPEN A GIFT FROM SANTA'}
+];
+function lifeAdd(k,n){
+  LIFE[k]=(LIFE[k]||0)+n;jset('mcr.life',LIFE);
+  if(k==='served'){if(LIFE.served>=1)badge('first');if(LIFE.served>=50)badge('s50');if(LIFE.served>=250)badge('s250')}
+}
+function badge(id){
+  if(badges[id])return;
+  badges[id]=Date.now();jset('mcr.badges',badges);
+  var b=BADGES.filter(function(x){return x.id===id})[0];
+  if(b){toast('NEW BADGE: '+b.n+'!',2600);sfx.best()}
+}
+
+/* ---------------- daily missions (same 3 for everybody each day) ---------------- */
+var MIS_POOL=[
+  {id:'serve10',t:'serve',goal:10,txt:'SERVE 10 ORDERS',rew:250,g:'a'},
+  {id:'serve25',t:'serve',goal:25,txt:'SERVE 25 ORDERS',rew:500,g:'a'},
+  {id:'vip2',t:'vip',goal:2,txt:'SERVE 2 SUPERVISORS',rew:300,g:'b'},
+  {id:'sab3',t:'sab',goal:3,txt:'SERVE 3 NAUGHTY TECHNICIANS',rew:300,g:'b'},
+  {id:'combo5',t:'combo',goal:5,txt:'GET A COMBO OF 5',rew:400,g:'c'},
+  {id:'lvl5',t:'level',goal:5,txt:'REACH LEVEL 5 IN ONE GAME',rew:500,g:'c'},
+  {id:'gift1',t:'gift',goal:1,txt:"OPEN A SANTA'S GIFT",rew:300,g:'d'},
+  {id:'rush5',t:'rush',goal:5,txt:'SERVE 5 ORDERS DURING XMAS RUSH',rew:400,g:'d'},
+  {id:'insp1',t:'insp',goal:1,txt:'PASS A SAFETY INSPECTION',rew:500,g:'e'},
+  {id:'boss1',t:'boss',goal:1,txt:'DEFEAT A PEST BOSS',rew:600,g:'e'}
+];
+var MISD={};MIS_POOL.forEach(function(m){MISD[m.id]=m});
+function seedOf(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function seeded(seed){return function(){seed=(seed+0x6D2B79F5)>>>0;var t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function misPick(d){
+  var rn=seeded(seedOf('mcr-'+d)),groups={};
+  MIS_POOL.forEach(function(m){(groups[m.g]=groups[m.g]||[]).push(m.id)});
+  var keys=['a','b','c','d','e'].sort(function(){return rn()-.5}),out=['a'];
+  out=[groups.a[Math.floor(rn()*groups.a.length)]];
+  var more=keys.filter(function(k){return k!=='a'}).slice(0,2);
+  more.forEach(function(k){out.push(groups[k][Math.floor(rn()*groups[k].length)])});
+  return out;
+}
+var mis=jget('mcr.mis',null);
+function misRoll(){
+  var d=manilaDate();
+  if(!mis||mis.date!==d){mis={date:d,ids:misPick(d),prog:{},done:{}};jset('mcr.mis',mis)}
+  return mis;
+}
+/* progress only counts in real games (a saved game), because the bonus is paid with the game's points */
+function mTrack(type,n,isMax){
+  if(G.tut||!G.runOpen)return;
+  misRoll();
+  mis.ids.forEach(function(id){
+    var m=MISD[id];if(m.t!==type||mis.done[id])return;
+    mis.prog[id]=isMax?Math.max(mis.prog[id]||0,n):(mis.prog[id]||0)+n;
+    if(mis.prog[id]>=m.goal){
+      mis.done[id]=1;G.bonus+=m.rew;
+      toast('MISSION DONE! +'+m.rew+' POINTS',2800);sfx.best();
+    }
+  });
+  jset('mcr.mis',mis);
+}
+function renderMissions(){
+  misRoll();
+  var ul=$('#misList');ul.innerHTML='';
+  mis.ids.forEach(function(id){
+    var m=MISD[id],pr=Math.min(m.goal,mis.prog[id]||0),done=!!mis.done[id];
+    var li=document.createElement('li');li.className='mi'+(done?' done':'');
+    var t=document.createElement('b');t.textContent=m.txt;li.appendChild(t);
+    var bar=document.createElement('div');bar.className='mbar';var f=document.createElement('i');f.style.width=Math.round(pr/m.goal*100)+'%';bar.appendChild(f);li.appendChild(bar);
+    var sm=document.createElement('small');sm.textContent=done?'DONE! +'+m.rew+' POINTS PAID':(pr+' / '+m.goal+'   REWARD +'+m.rew+' POINTS');li.appendChild(sm);
+    ul.appendChild(li);
+  });
+  var bl=$('#bdgList');bl.innerHTML='';
+  if(!ONSTAR){ONSTAR=scaled(SPR.starOn,2).toDataURL();OFFSTAR=scaled(SPR.starOff,2).toDataURL()}
+  BADGES.forEach(function(b){
+    var got=!!badges[b.id];
+    var li=document.createElement('li');li.className='bd'+(got?' on':'');
+    var im=document.createElement('img');im.alt='';im.src=got?ONSTAR:OFFSTAR;li.appendChild(im);
+    var d=document.createElement('div');var n=document.createElement('b');n.textContent=b.n;d.appendChild(n);
+    var s=document.createElement('small');s.textContent=b.d;d.appendChild(s);li.appendChild(d);
+    bl.appendChild(li);
+  });
+  $('#misNote').textContent='MISSION POINTS ARE ADDED TO YOUR TOTAL WHEN THE GAME ENDS. NEW MISSIONS EVERY DAY AT MIDNIGHT.';
+}
+var ONSTAR=null,OFFSTAR=null;
+
+/* ---------------- the small tag at the top of the game ---------------- */
+var evTagTxt='';
+function updateEvTag(){
+  var el=$('#evTag');if(!el)return;
+  var lines=[];
+  if(G.state==='play'||G.state==='countdown'){
+    if(G.tut&&G.tut.practice)lines.push(['PRACTICE MODE - NOTHING IS SAVED','prac']);
+    else if(!G.tut){
+      var a=[];
+      if(G.combo>=2)a.push('COMBO x'+G.combo);
+      if(G.rush)a.push('XMAS RUSH x2 '+Math.ceil(G.rush.t)+'S');
+      if(G.freeze>0)a.push('FREEZE '+Math.ceil(G.freeze)+'S');
+      if(a.length)lines.push([a.join('  |  '),'bonus']);
+      if(G.boss)lines.push([G.boss.n+' '+G.boss.hit+'/'+G.boss.need+'  '+Math.ceil(G.boss.t)+'S','boss']);
+      if(G.insp){var st=inspStatus();lines.push(['INSPECTOR '+Math.ceil(G.insp.t)+'S  SPILLS: '+(st.spills?'OK':'NO')+'  TRAY: '+(st.tidy?'OK':'NO'),st.spills&&st.tidy?'ok':'insp'])}
+    }
+  }
+  var key=lines.map(function(l){return l.join('~')}).join('|');
+  if(key===evTagTxt)return;
+  evTagTxt=key;el.innerHTML='';el.hidden=!lines.length;
+  lines.forEach(function(l){var d=document.createElement('div');d.className='ev '+l[1];d.textContent=l[0];el.appendChild(d)});
+}
+
+/* ---------------- tutorial (free: no token, no points saved, no hearts lost) ---------------- */
+function coachShow(txt,showNext){
+  $('#coachTxt').textContent=txt;$('#coachNext').hidden=!showNext;$('#coach').hidden=false;
+}
+function coachHide(){var c=$('#coach');if(c)c.hidden=true}
+function tutClear(){G.techs.forEach(function(t){if(t.state==='in'||t.state==='wait')leaveWith(t,'happy')});G.tray=[];G.fill=null;G.spills={}}
+function tutSpawn(req,type){
+  var t=spawnTech(type||'reg');
+  if(!t){G.techs=G.techs.filter(function(o){return o.state!=='in'&&o.state!=='wait'});t=spawnTech(type||'reg')}
+  if(!t)return null;
+  t.req=req.slice().sort(function(a,b){return a-b});t.maxP=t.p=90;t.look=0;t.sab=null;
+  G.tut.tech=t;return t;
+}
+function tutTechRect(){var t=G.tut&&G.tut.tech;return t&&(t.state==='wait'||t.state==='in')?LY.techRect(t):null}
+function tutSlot(c){var p=G.shelf.indexOf(c);return p>=0?LY.slotRect(p):null}
+var TUTSTEPS=[
+  {txt:'WELCOME, CUSTODIAN! A TECHNICIAN CAME TO YOUR WINDOW. THE BUBBLE ABOVE HIM SHOWS WHAT HE NEEDS. TAP NEXT.',next:true,
+   enter:function(){tutClear();tutSpawn([1])},hl:function(){return[tutTechRect()]}},
+  {txt:'STEP 1: TAP THE SAME CHEMICAL ON THE SHELF. YOUR CUSTODIAN WALKS THERE AND PICKS IT UP.',
+   hl:function(){return[tutSlot(1)]},done:function(){return G.tray.indexOf(1)>=0},skip:function(){return G.served>G.tut.s0}},
+  {txt:'STEP 2: NOW TAP THE TECHNICIAN TO HAND OVER YOUR TRAY.',
+   hl:function(){return[tutTechRect()]},done:function(){return G.served>G.tut.s0}},
+  {txt:'NICE! NEXT ONE IS A LIQUID (SEE THE BLUE DROP). LIQUIDS FILL AT THE DISPENSER FIRST. TAP IT AND WAIT FOR THE GREEN BAR.',
+   enter:function(){tutClear();tutSpawn([0])},hl:function(){return[tutSlot(0),LY.dispRect]},done:function(){return G.tray.indexOf(0)>=0},skip:function(){return G.served>G.tut.s0}},
+  {txt:'GREAT! NOW TAP THE TECHNICIAN.',
+   hl:function(){return[tutTechRect()]},done:function(){return G.served>G.tut.s0}},
+  {txt:'THIS ORDER HAS 2 ITEMS, BUT YOUR TRAY HAS A WRONG ONE. TAP THE WRONG ITEM, OR THE GRAY CAN, TO CLEAR IT.',
+   enter:function(){tutClear();tutSpawn([1,2]);G.tray=[3]},hl:function(){return[LY.trayRect,LY.trashRect]},done:function(){return G.tray.length===0}},
+  {txt:'NOW ADD BOTH ITEMS. A GREEN CHECK SHOWS WHAT YOU ALREADY HAVE. THEN TAP THE TECHNICIAN. WRONG TRAYS MAKE HIM CROSS.',
+   hl:function(){return[tutTechRect()]},done:function(){return G.served>G.tut.s0}},
+  {txt:'SEE THE BAR UNDER HIM? THAT IS HIS PATIENCE. WHEN IT RUNS OUT HE LEAVES AND YOU LOSE A HEART. FAST SERVICE GIVES MORE POINTS. TAP NEXT.',next:true,
+   enter:function(){tutClear();tutSpawn([2])},
+   tick:function(){var t=G.tut.tech;if(t&&t.state==='wait'){var f=1-((G.time%6)/6)*.8;t.p=t.maxP*f}},hl:function(){return[tutTechRect()]}},
+  {txt:'UH OH, A NAUGHTY TECHNICIAN SPILLED SOMETHING! TAP THE SPILL 3 TIMES TO MOP IT UP.',
+   enter:function(){tutClear();var t=tutSpawn([2],'sab');var p=G.shelf.indexOf(2);if(p>=0)G.spills[p]={taps:3};if(t)say(t,'OOPS, SPILL!',2)},
+   hl:function(){var p=G.shelf.indexOf(2);return[p>=0&&G.spills[p]?LY.slotRect(p):null]},done:function(){for(var k in G.spills)return false;return true}},
+  {txt:"BONUSES: SERVE FAST FOR A COMBO. WATCH FOR XMAS RUSH, SANTA'S GIFT, THE SAFETY INSPECTOR AND PEST BOSSES. DAILY MISSIONS GIVE EXTRA POINTS!",next:true,
+   enter:function(){tutClear()},hl:function(){return[]}}
+];
+function startTutorial(){
+  abandonRun();
+  G.runs++;resetRun(false);G.runOpen=false;G.peak=0;
+  G.tut={step:-1,s0:0,wait:0,tech:null,practice:false};
+  G.state='play';hideAll();syncHudButtons();updateHud(true);applyMusic();
+  tutGo(0);
+}
+function tutGo(i){
+  var T=G.tut;if(!T)return;
+  var st=TUTSTEPS[i];if(!st)return tutFinish();
+  T.step=i;T.s0=G.served;T.wait=0;
+  if(st.enter)st.enter();
+  coachShow(st.txt,!!st.next);
+}
+function tutStep(dt){
+  var T=G.tut,st=TUTSTEPS[T.step];if(!st)return;
+  if(st.tick)st.tick(dt);
+  if(st.skip&&st.skip()){tutGo(T.step+2);return}
+  if(st.done&&st.done()){T.wait+=dt;if(T.wait>.7)tutGo(T.step+1)}else T.wait=0;
+}
+function tutNext(){var T=G.tut;if(T&&!T.practice&&TUTSTEPS[T.step]&&TUTSTEPS[T.step].next)tutGo(T.step+1)}
+function tutFinish(){
+  store.set('mcr.tutDone','1');
+  coachHide();G.tut=null;G.state='title';resetRun(true);updateHud(true);syncHudButtons();
+  openPanel('tutdone',true);
+}
+function startPractice(){
+  resetRun(false);G.runOpen=false;G.tut={practice:true,step:99,tech:null};
+  coachHide();G.state='play';hideAll();syncHudButtons();updateHud(true);applyMusic();
+}
+
+/* ---------------- full screen ---------------- */
+var fsWanted=false,fsTipTimer=0,fsTried=false;
+function fsEl(){return document.documentElement}
+function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function canFull(){var e=fsEl();return !!(e.requestFullscreen||e.webkitRequestFullscreen)}
+function goFull(){
+  var e=fsEl(),f=e.requestFullscreen||e.webkitRequestFullscreen;
+  if(!f)return false;
+  try{var r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){})}catch(err){return false}
+  return true;
+}
+function exitFull(){var f=document.exitFullscreen||document.webkitExitFullscreen;if(f)try{var r=f.call(document);if(r&&r.catch)r.catch(function(){})}catch(e){}}
+function toggleFull(){
+  if(!canFull()){toast('FULL SCREEN IS NOT SUPPORTED HERE. TRY "ADD TO HOME SCREEN" ON IPHONE.',3600);return}
+  if(isFull())exitFull();else goFull();
+}
+function fsTip(show,txt,ms){
+  var t=$('#fsTip'),b=$('#bFull');if(!t)return;
+  clearTimeout(fsTipTimer);
+  if(show){t.textContent=txt||'TAP THE FULL SCREEN BUTTON TO PLAY IN FULL SCREEN';t.hidden=false;b.classList.add('pulse');fsTipTimer=setTimeout(function(){fsTip(false)},ms||9000)}
+  else{t.hidden=true;b.classList.remove('pulse')}
+}
+function onFsChange(){
+  if(isFull()){fsWanted=true;fsTip(false)}
+  else if(fsWanted){fsTip(true,'YOU LEFT FULL SCREEN. TAP THE BUTTON TO GO BACK.',12000)}
+  syncFullBtn();
+}
+function syncFullBtn(){var b=$('#bFull');if(b)b.hidden=!canFull()}
+['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,onFsChange)});
+/* browsers only allow full screen after a tap or key press, so the first tap starts it */
+function firstGesture(e){
+  if(fsTried)return;
+  if(e.type==='keydown'&&(e.key==='Escape'||e.key==='Tab'))return;
+  if(!canFull()){fsTried=true;toast('TIP: ADD THIS PAGE TO YOUR HOME SCREEN TO PLAY FULL SCREEN.',3600);return}
+  if(settings.autoFull===false){fsTried=true;return}
+  fsTried=true;
+  if(!isFull())goFull();
+}
+['click','touchend','keydown'].forEach(function(n){document.addEventListener(n,firstGesture,true)});
+function fsReminder(){if(canFull()&&!isFull()&&settings.autoFull!==false&&fsWanted)fsTip(true,'TAP THE FULL SCREEN BUTTON TO PLAY IN FULL SCREEN',7000)}
+
+/* ---------------- panels hooks ---------------- */
+ONOPEN.miss=renderMissions;
+ONOPEN.pause=function(){var b=$('#paRestart');if(b)b.innerHTML=G.tut?'RESTART<br>TUTORIAL':'RESTART<br>(1 TOKEN)'};
 
 })();
 </script>
