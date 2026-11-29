@@ -255,6 +255,11 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
 .bd b{display:block;font-weight:400;font-size:clamp(6px,2vw,8px);color:var(--yel);line-height:1.4}.bd small{display:block;font-size:6px;color:var(--dim);margin-top:3px;line-height:1.4}
 #p-miss{max-height:100%}
 @media(max-height:430px) and (orientation:landscape){#misList{display:grid;grid-template-columns:1fr 1fr 1fr}#bdgList{grid-template-columns:repeat(3,1fr)}#coach{padding:5px 8px}#coach .btn{min-height:34px}}
+/* shop loading */
+#p-shop.busy #shList{opacity:.55}
+.btn.wait{opacity:1!important;filter:none!important}
+.spin{display:inline-block;width:10px;height:10px;background:#fff;animation:spin .6s steps(4) infinite;vertical-align:middle}
+@keyframes spin{0%{clip-path:polygon(0 0,100% 0,100% 50%,0 50%)}25%{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}50%{clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%)}75%{clip-path:polygon(0 0,50% 0,50% 100%,0 100%)}100%{clip-path:polygon(0 0,100% 0,100% 50%,0 50%)}}
 </style>
 </head>
 <body>
@@ -386,6 +391,7 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
         <h2 id="paH">PAUSED</h2>
         <div class="stack" style="margin-top:4px">
           <button class="btn big grn" id="paResume"><i class="ico" data-ico="play" data-c="#ffffff"></i>RESUME</button>
+          <button class="btn alt" id="paEnd" hidden>END GAME &amp; SAVE POINTS</button>
           <div class="row2">
             <button class="btn alt" id="paShop"><i class="ico" data-ico="shop" data-c="#ffd23f"></i>SHOP</button>
             <button class="btn alt" id="paBoard"><i class="ico" data-ico="trophy" data-c="#ffd23f"></i>SCORES</button>
@@ -1104,7 +1110,7 @@ function updateTechs(dt,live){
       if(Math.abs(dx)>.6){t.x+=Math.sign(dx)*Math.min(Math.abs(dx),115*dt);t.walking=true}
       else{t.x=tx;t.walking=false;if(t.state==='in')t.state='wait'}
       if(t.state==='wait'&&live){
-        if(!(G.freeze>0))t.p-=dt;
+        if(!(G.freeze>0)&&!G.banner)t.p-=dt;
         if(t.sab){t.sab.t-=dt;if(t.sab.t<=0)doSabotage(t)}
         if(t.p<=0){t.p=0;missed(t)}
       }
@@ -1263,7 +1269,7 @@ function levelUp(L){
   G.level=L;G.spotCount=spotsFor(L);
   var u=unlockedCount(L);
   for(var i=before;i<u;i++)G.shelf[i]=i;
-  G.banner={t:2.6,text:'LEVEL '+L,sub:u>before?('NEW: '+CHEMS[u-1].n):(L>=3&&L<=5?'MORE TECHNICIANS!':'HARDER AND FASTER!'),spr:u>before?CHEMS[u-1].big:null};
+  G.banner={t:1.8,text:'LEVEL '+L,sub:u>before?('NEW: '+CHEMS[u-1].n):(L>=3&&L<=5?'MORE TECHNICIANS!':'HARDER AND FASTER!'),spr:u>before?CHEMS[u-1].big:null};
   sfx.level();
   burst(G.W/2,G.H*.3,'#ffd23f',20);
   if(!G.tut){mTrack('level',L,true);if(L>=5)badge('lv5');if(L>=10)badge('lv10')}
@@ -1307,12 +1313,12 @@ function stepWalk(dt){
 /* ---------------- bonus events ---------------- */
 function startRush(){
   G.rush={t:18};G.nextRush=rnd(75,105);
-  G.banner={t:2.4,text:'XMAS RUSH!',sub:'DOUBLE POINTS FOR 18 SECONDS!',spr:null};sfx.level();
+  G.banner={t:1.8,text:'XMAS RUSH!',sub:'DOUBLE POINTS FOR 18 SECONDS!',spr:null};sfx.level();
   if(G.level>=2&&G.nextSanta>6)G.nextSanta=5;
 }
 function startInsp(L){
   G.insp={t:14};
-  G.banner={t:2.4,text:'INSPECTION!',sub:'NO SPILLS AND A TIDY TRAY FOR 14 SECONDS',spr:null};sfx.sabo();
+  G.banner={t:1.8,text:'INSPECTION!',sub:'NO SPILLS AND A TIDY TRAY FOR 14 SECONDS',spr:null};sfx.sabo();
 }
 function inspStatus(){
   var spills=false,k;for(k in G.spills)spills=true;
@@ -1326,21 +1332,21 @@ function inspStep(dt){
   var st=inspStatus(),ok=st.spills&&st.tidy;G.insp=null;
   if(ok){
     var b=250+60*G.level;G.points+=b;if(G.points>G.peak)G.peak=G.points;
-    G.banner={t:2.4,text:'CERTIFIED!',sub:'SAFETY BONUS +'+b+' POINTS',spr:null};sfx.best();
+    G.banner={t:1.8,text:'CERTIFIED!',sub:'SAFETY BONUS +'+b+' POINTS',spr:null};sfx.best();
     burst(G.W/2,G.H*.3,'#7dffb0',20);mTrack('insp',1);badge('insp');updateHud(true);
-  }else{G.banner={t:2.2,text:'FAILED',sub:st.spills?'KEEP YOUR TRAY TIDY NEXT TIME':'CLEAN THE SPILLS NEXT TIME',spr:null};sfx.wrong()}
+  }else{G.banner={t:1.8,text:'FAILED',sub:st.spills?'KEEP YOUR TRAY TIDY NEXT TIME':'CLEAN THE SPILLS NEXT TIME',spr:null};sfx.wrong()}
 }
 function startBoss(L){
   var rat=((L/4)|0)%2===1;
   G.boss={kind:rat?'rat':'roach',n:rat?'RAT KING':'ROACH BOSS',t:32,need:4+Math.floor(L/4),hit:0,x:-20,dir:1};
-  G.banner={t:2.6,text:rat?'RAT KING!':'ROACH BOSS!',sub:'SERVE '+G.boss.need+' ORDERS IN 32 SECONDS!',spr:null};sfx.sabo();
+  G.banner={t:1.8,text:rat?'RAT KING!':'ROACH BOSS!',sub:'SERVE '+G.boss.need+' ORDERS IN 32 SECONDS!',spr:null};sfx.sabo();
 }
 function bossHit(){
   var B=G.boss;if(!B)return;B.hit++;
   var p={x:B.x,y:LY.counterY-6};float(p.x,p.y-8,'HIT!','#ff5a6e');burst(p.x,p.y,'#ffffff',8);
   if(B.hit>=B.need){
     var b=300*Math.max(1,Math.floor(G.level/2));G.points+=b;if(G.points>G.peak)G.peak=G.points;
-    G.boss=null;G.banner={t:2.6,text:'BOSS DOWN!',sub:'BONUS +'+b+' POINTS',spr:null};sfx.best();
+    G.boss=null;G.banner={t:1.8,text:'BOSS DOWN!',sub:'BONUS +'+b+' POINTS',spr:null};sfx.best();
     burst(G.W/2,G.H*.3,'#ffd23f',26);mTrack('boss',1);badge('boss');
     if(G.hearts<G.maxHearts){G.hearts++;float(G.W/2,LY.counterY-20,'+1 HEART','#ff5a6e')}
     updateHud(true);
@@ -1350,7 +1356,7 @@ function bossStep(dt){
   var B=G.boss;B.t-=dt;
   B.x+=B.dir*46*dt;if(B.x>G.W-10){B.x=G.W-10;B.dir=-1}if(B.x<10){B.x=10;B.dir=1}
   if(B.t<=0){
-    G.boss=null;G.banner={t:2.6,text:'IT ESCAPED!',sub:'THE PESTS MADE A MESS!',spr:null};sfx.sabo();
+    G.boss=null;G.banner={t:1.8,text:'IT ESCAPED!',sub:'THE PESTS MADE A MESS!',spr:null};sfx.sabo();
     shuffleShelf();
     var u=unlockedCount(G.level),free=[],i;for(i=0;i<u;i++)if(!G.spills[i])free.push(i);
     for(i=0;i<2&&free.length;i++){var k=rint(0,free.length-1),sl=free.splice(k,1)[0];G.spills[sl]={taps:3}}
@@ -1358,6 +1364,7 @@ function bossStep(dt){
   }
 }
 function stepEvents(dt){
+  if(G.banner)return;
   if(G.freeze>0)G.freeze-=dt;
   if(G.rush){G.rush.t-=dt;if(G.rush.t<=0){G.rush=null}}
   else if(!G.boss&&!G.insp&&G.state==='play'){G.nextRush-=dt;if(G.nextRush<=0)startRush()}
@@ -1825,16 +1832,19 @@ function drawBottomDecor(){
 var XGIFT=null;
 function drawBanner(){
   var b=G.banner;if(!b)return;
-  var W=G.W,y=Math.round(G.H*.2),a=clamp(b.t/.3,0,1);
-  var sprW=b.spr?b.spr.width+8:0,tw=Math.max(TW(b.text,3),TW(b.sub,1));
-  var w=Math.min(W-6,sprW+tw+20),h=Math.max(32,(b.spr?b.spr.height+8:0)),x=Math.round(W/2-w/2);
-  var slide=Math.round((1-clamp((2.6-b.t)/.25,0,1))*-14);
-  ctx.globalAlpha=Math.min(1,a+.2);
-  R(x-2,y-2+slide,w+4,h+4,INK);R(x,y+slide,w,h,'#12392a');R(x,y+slide,w,2,'#e11d2b');R(x,y+h-2+slide,w,2,'#e11d2b');
-  var tx=x+10+sprW;
-  if(b.spr)SP(b.spr,x+8,y+Math.round((h-b.spr.height)/2)+slide);
-  TXT(b.text,tx,y+Math.round(h/2)-11+slide,'#ffd23f',{sc:3,sh:INK});
-  TXT(b.sub,tx,y+Math.round(h/2)+8+slide,'#ffffff');
+  /* small strip that never sits on the technicians: above them when the wall has room, otherwise low in the room */
+  var W=G.W,a=clamp(b.t/.25,0,1),sub=b.sub||'',tw=Math.max(TW(b.text,2),TW(sub,1));
+  var sprW=b.spr?b.spr.width+6:0,w=Math.min(W-6,sprW+tw+16),h=Math.max(28,b.spr?b.spr.height+6:0),x=Math.round(W/2-w/2);
+  var y;
+  if(LY.mode==='side'){y=LY.roomY+3;w=Math.min(w,LY.roomW);x=Math.round(LY.roomX+(LY.roomW-w)/2)}
+  else if(LY.T>=h+8)y=Math.round((LY.T-h)/2)+1;
+  else y=Math.round(LY.bottomY-h-3);
+  ctx.globalAlpha=Math.min(.92,a+.1);
+  R(x-2,y-2,w+4,h+4,INK);R(x,y,w,h,'#12392a');R(x,y,w,2,'#e11d2b');R(x,y+h-2,w,2,'#e11d2b');
+  var tx=x+8+sprW;
+  if(b.spr)SP(b.spr,x+6,y+Math.round((h-b.spr.height)/2));
+  TXT(b.text,tx,y+4,'#ffd23f',{sc:2,sh:INK});
+  TXT(sub,tx,y+h-11,'#ffffff');
   ctx.globalAlpha=1;
 }
 function drawHint(){
@@ -2138,20 +2148,29 @@ function renderShop(){
       btn.addEventListener('click',function(){click();settings.outfit=settings.outfit===it.id?'':it.id;saveSettings();renderShop()});li.appendChild(btn);ul.appendChild(li);return}
     if(maxed){btn.textContent='MAX';btn.disabled=true}
     else{btn.innerHTML='BUY<br>'+fmtN(price);btn.disabled=!player.id||acct.wallet<price}
-    btn.addEventListener('click',function(){buyItem(it)});
+    btn.addEventListener('click',function(){buyItem(it,btn)});
     li.appendChild(btn);ul.appendChild(li);
   });
 }
 var buying=false;
-function buyItem(it){
-  if(buying)return;buying=true;
+function shopBusy(on,btn,it){
+  var p=$('#p-shop');if(p)p.classList.toggle('busy',on);
+  [].forEach.call(document.querySelectorAll('#shList button'),function(x){x.disabled=on?true:x.disabled});
+  var sc=$('#shClose');if(sc)sc.disabled=on;
+  if(on&&btn){btn.classList.add('wait');btn.innerHTML='<span class="spin"></span><br>BUYING'}
+  var n=$('#shNote');if(n&&on)n.textContent='BUYING '+it.n+'... PLEASE WAIT';
+}
+function buyItem(it,btn){
+  if(buying)return;buying=true;click();
+  shopBusy(true,btn,it);
+  var slow=setTimeout(function(){var n=$('#shNote');if(n)n.textContent='STILL WORKING... THE SERVER IS A BIT SLOW'},4000);
+  function done(){buying=false;clearTimeout(slow);shopBusy(false);renderShop()}
   api('buyItem',{playerId:player.id,itemId:it.id}).then(function(r){
-    buying=false;
-    if(r&&r.ok){adoptView(r);sfx.buy();toast('YOU GOT '+it.n+'!',1800);renderShop();updateHud(true);ONOPEN.title&&cur==='title'&&ONOPEN.title()}
-    else if(r&&r.error==='NO_FUNDS'){toast('NOT ENOUGH POINTS YET.',2000);sfx.full();refreshBoard().then(renderShop)}
-    else if(r&&r.error==='MAXED'){toast('ALREADY AT MAX LEVEL.',2000);renderShop()}
-    else toast('COULD NOT BUY THAT. TRY AGAIN.',2200);
-  }).catch(function(){buying=false;toast('COULD NOT REACH THE SERVER. TRY AGAIN.',2600)});
+    if(r&&r.ok){adoptView(r);sfx.buy();toast('YOU GOT '+it.n+'!',1800);done();updateHud(true);ONOPEN.title&&cur==='title'&&ONOPEN.title()}
+    else if(r&&r.error==='NO_FUNDS'){toast('NOT ENOUGH POINTS YET.',2000);sfx.full();done();refreshBoard().then(renderShop)}
+    else if(r&&r.error==='MAXED'){toast('ALREADY AT MAX LEVEL.',2000);done()}
+    else{toast('COULD NOT BUY THAT. TRY AGAIN.',2200);done()}
+  }).catch(function(){toast('COULD NOT REACH THE SERVER. TRY AGAIN.',2600);done()});
 }
 
 /* ---------------- settings ---------------- */
@@ -2210,6 +2229,11 @@ on('#paBoard',function(){click();openPanel('board')});
 on('#paShop',function(){click();openPanel('shop')});
 on('#paSet',function(){click();openPanel('settings')});
 on('#paRestart',function(){click();if(G.tut){hideAll();startTutorial();return}hideAll();abandonRun();G.state='title';startRunFlow()});
+on('#paEnd',function(){
+  var bt=$('#paEnd');click();
+  if(!bt.getAttribute('data-sure')){bt.setAttribute('data-sure','1');bt.textContent='TAP AGAIN TO END & SAVE';bt.classList.add('grn');setTimeout(function(){endBtnReset()},3500);return}
+  endBtnReset();hideAll();resumeGame();dieNow('YOU ENDED THE GAME');
+});
 on('#paTut',function(){click();hideAll();startTutorial()});
 on('#paQuit',function(){click();toMenu()});
 on('#ovAgain',function(){click();if(tok.left<=0){tokMode='none';openPanel('tokens');return}proceedToPlay()});
@@ -2551,15 +2575,18 @@ function fsEl(){return document.documentElement}
 function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function canFull(){var e=fsEl();return !!(e.requestFullscreen||e.webkitRequestFullscreen)}
 function goFull(){
-  var e=fsEl(),f=e.requestFullscreen||e.webkitRequestFullscreen;
-  if(!f)return false;
-  try{var r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){})}catch(err){return false}
-  return true;
+  var e=fsEl(),f=e.requestFullscreen||e.webkitRequestFullscreen||e.webkitRequestFullScreen;
+  if(!f)return null;
+  try{
+    var r;
+    try{r=f.call(e,{navigationUI:'hide'})}catch(err){r=f.call(e)}
+    return (r&&r.then)?r:Promise.resolve();
+  }catch(err){return Promise.reject(err)}
 }
 function exitFull(){var f=document.exitFullscreen||document.webkitExitFullscreen;if(f)try{var r=f.call(document);if(r&&r.catch)r.catch(function(){})}catch(e){}}
 function toggleFull(){
   if(!canFull()){toast('FULL SCREEN IS NOT SUPPORTED HERE. TRY "ADD TO HOME SCREEN" ON IPHONE.',3600);return}
-  if(isFull())exitFull();else goFull();
+  if(isFull())exitFull();else{var p=goFull();if(p)p.catch(function(){})}
 }
 function fsTip(show,txt,ms){
   var t=$('#fsTip'),b=$('#bFull');if(!t)return;
@@ -2574,21 +2601,26 @@ function onFsChange(){
 }
 function syncFullBtn(){var b=$('#bFull');if(b)b.hidden=!canFull()}
 ['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,onFsChange)});
-/* browsers only allow full screen after a tap or key press, so the first tap starts it */
+/* browsers only allow full screen right after a tap or key press, so we try on every tap until it works.
+   Once the player has been in full screen and leaves on purpose, we stop forcing it and only remind. */
+var fsBusy=false,fsNoteShown=false;
 function firstGesture(e){
-  if(fsTried)return;
-  if(e.type==='keydown'&&(e.key==='Escape'||e.key==='Tab'))return;
-  if(!canFull()){fsTried=true;toast('TIP: ADD THIS PAGE TO YOUR HOME SCREEN TO PLAY FULL SCREEN.',3600);return}
-  if(settings.autoFull===false){fsTried=true;return}
-  fsTried=true;
-  if(!isFull())goFull();
+  if(fsBusy||isFull()||fsWanted)return;
+  if(e.type==='keydown'&&(e.key==='Escape'||e.key==='Tab'||e.key==='Shift'||e.key==='Control'||e.key==='Alt'||e.key==='Meta'))return;
+  if(e.type==='click'&&e.detail===0&&false)return;
+  if(settings.autoFull===false)return;
+  if(!canFull()){if(!fsNoteShown){fsNoteShown=true;toast('TIP: ADD THIS PAGE TO YOUR HOME SCREEN TO PLAY FULL SCREEN.',3600)}return}
+  var p=goFull();if(!p)return;
+  fsBusy=true;
+  p.then(function(){fsBusy=false}).catch(function(){fsBusy=false;fsTip(true,'TAP THE FULL SCREEN BUTTON TO PLAY IN FULL SCREEN',8000)});
 }
-['click','touchend','keydown'].forEach(function(n){document.addEventListener(n,firstGesture,true)});
+['pointerup','touchend','click','keydown'].forEach(function(n){document.addEventListener(n,firstGesture,true)});
 function fsReminder(){if(canFull()&&!isFull()&&settings.autoFull!==false&&fsWanted)fsTip(true,'TAP THE FULL SCREEN BUTTON TO PLAY IN FULL SCREEN',7000)}
 
 /* ---------------- panels hooks ---------------- */
 ONOPEN.miss=renderMissions;
-ONOPEN.pause=function(){var b=$('#paRestart');if(b)b.innerHTML=G.tut?'RESTART<br>TUTORIAL':'RESTART<br>(1 TOKEN)'};
+function endBtnReset(){var b=$('#paEnd');if(!b)return;b.removeAttribute('data-sure');b.classList.remove('grn');b.innerHTML='END GAME &amp; SAVE POINTS'}
+ONOPEN.pause=function(){var eb=$('#paEnd');if(eb){eb.hidden=!(G.runOpen&&!G.tut);endBtnReset()}var b=$('#paRestart');if(b)b.innerHTML=G.tut?'RESTART<br>TUTORIAL':'RESTART<br>(1 TOKEN)'};
 
 })();
 </script>
