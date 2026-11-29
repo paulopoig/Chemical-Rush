@@ -268,6 +268,7 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
 .btn.wait{opacity:1!important;filter:none!important}
 .spin{display:inline-block;width:10px;height:10px;background:#fff;animation:spin .6s steps(4) infinite;vertical-align:middle}
 @keyframes spin{0%{clip-path:polygon(0 0,100% 0,100% 50%,0 50%)}25%{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}50%{clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%)}75%{clip-path:polygon(0 0,50% 0,50% 100%,0 100%)}100%{clip-path:polygon(0 0,100% 0,100% 50%,0 50%)}}
+#bInstall{font-size:clamp(7px,2.2vw,10px);min-height:44px;animation:pulse 1.6s steps(1) infinite}
 </style>
 </head>
 <body>
@@ -310,6 +311,7 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
         </div>
         <div class="stack tr">
           <button class="btn big" id="bStart">START GAME</button>
+          <button class="btn grn" id="bInstall" hidden>INSTALL GAME - PLAY FULL SCREEN</button>
           <div class="row2">
             <button class="btn alt" id="bShop"><i class="ico" data-ico="shop" data-c="#ffd23f"></i>SHOP</button>
             <button class="btn alt" id="bBoard"><i class="ico" data-ico="trophy" data-c="#ffd23f"></i>SCORES</button>
@@ -322,7 +324,6 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
             <button class="btn alt" id="bMis">MISSIONS</button>
             <button class="btn alt" id="bSet"><i class="ico" data-ico="gear" data-c="#ffffff"></i>SETTINGS</button>
           </div>
-          <button class="btn alt" id="bInstall" hidden>INSTALL GAME (FULL SCREEN)</button>
         </div>
       </section>
 
