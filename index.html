@@ -322,6 +322,7 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
             <button class="btn alt" id="bMis">MISSIONS</button>
             <button class="btn alt" id="bSet"><i class="ico" data-ico="gear" data-c="#ffffff"></i>SETTINGS</button>
           </div>
+          <button class="btn alt" id="bInstall" hidden>INSTALL GAME (FULL SCREEN)</button>
         </div>
       </section>
 
@@ -452,6 +453,14 @@ input[type=range]{width:100%;height:40px;margin:0;background:transparent;accent-
         <h2 class="h2s">BADGES</h2>
         <ul id="bdgList"></ul>
         <div class="stack"><button class="btn big" id="misClose">CLOSE</button></div>
+      </section>
+
+      <!-- INSTALL HELP -->
+      <section class="panel" id="p-install" aria-labelledby="inH">
+        <h2 id="inH">INSTALL THE GAME</h2>
+        <p class="sm">INSTALLING GIVES YOU A GAME ICON ON YOUR HOME SCREEN AND PLAYS IN FULL SCREEN, NO BROWSER BARS.</p>
+        <ul class="how" id="inList"></ul>
+        <div class="stack"><button class="btn big" id="inClose">GOT IT</button></div>
       </section>
 
       <!-- TUTORIAL DONE -->
@@ -2201,6 +2210,8 @@ function toggleSound(){
 ================================================================ */
 function on(id,fn){$(id).addEventListener('click',fn)}
 on('#bStart',function(){click();proceedToPlay()});
+on('#bInstall',function(){click();doInstall()});
+on('#inClose',function(){click();closePanel()});
 on('#bTut',function(){click();startTutorial()});
 on('#bMis',function(){click();openPanel('miss')});
 on('#misClose',function(){click();closePanel()});
@@ -2359,7 +2370,7 @@ function boot(){
   var maps={jug:CHEMS[0].spr,cust:person('cust','happy',0,1,0),tech:person('reg','happy',0,0,0),sab:person('sab','happy',0,0,0),vip:person('vip','happy',0,2,1),
     santa:person('santa','happy',0,0,3),insp:person('insp','happy',0,0,0),heart:SPR.heartOn,coin:SPR.coin,star:SPR.starOn,fum:CHEMS[11].spr};
   $$('img[data-spr]').forEach(function(im){var s=maps[im.dataset.spr];im.src=scaled(s,Math.max(2,Math.floor(40/Math.max(s.width,s.height)))).toDataURL()});
-  syncHudButtons();syncFullBtn();misRoll();
+  syncHudButtons();syncFullBtn();syncInstallBtn();misRoll();
   fit();
   ctx.imageSmoothingEnabled=false;
   resetRun(true);G.state='title';updateHud(true);
@@ -2629,6 +2640,32 @@ function fsReminder(){if(canFull()&&!isFull()&&settings.autoFull!==false&&fsWant
 ONOPEN.miss=renderMissions;
 function endBtnReset(){var b=$('#paEnd');if(!b)return;b.removeAttribute('data-sure');b.classList.remove('grn');b.innerHTML='END GAME &amp; SAVE POINTS'}
 ONOPEN.pause=function(){var eb=$('#paEnd');if(eb){eb.hidden=!(G.runOpen&&!G.tut);endBtnReset()}var b=$('#paRestart');if(b)b.innerHTML=G.tut?'RESTART<br>TUTORIAL':'RESTART<br>(1 TOKEN)'};
+
+/* ---------------- install as an app ---------------- */
+var deferredInstall=null;
+function isStandalone(){return (window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||navigator.standalone===true}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function syncInstallBtn(){var b=$('#bInstall');if(b)b.hidden=isStandalone()}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;syncInstallBtn()});
+window.addEventListener('appinstalled',function(){deferredInstall=null;toast('GAME INSTALLED! OPEN IT FROM YOUR HOME SCREEN.',3600);syncInstallBtn()});
+function installHelp(){
+  var ul=$('#inList');ul.innerHTML='';
+  var steps=isIOS()
+    ?['TAP THE SHARE BUTTON (SQUARE WITH AN ARROW) IN SAFARI.','SCROLL AND TAP "ADD TO HOME SCREEN".','TAP ADD. OPEN THE GAME FROM THE NEW ICON.']
+    :['OPEN THE BROWSER MENU (THE 3 DOTS).','TAP "INSTALL APP" OR "ADD TO HOME SCREEN".','OPEN THE GAME FROM THE NEW ICON.','ON A COMPUTER, LOOK FOR THE INSTALL ICON AT THE RIGHT OF THE ADDRESS BAR.'];
+  steps.forEach(function(t,i){var li=document.createElement('li');var s=document.createElement('span');s.textContent=(i+1)+'. '+t;li.appendChild(s);ul.appendChild(li)});
+  openPanel('install');
+}
+function doInstall(){
+  if(deferredInstall){
+    var d=deferredInstall;deferredInstall=null;
+    d.prompt();
+    if(d.userChoice&&d.userChoice.then)d.userChoice.then(function(r){if(r&&r.outcome==='accepted')toast('INSTALLING...',2000)});
+  }else installHelp();
+}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+  window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}});
+}
 
 })();
 </script>
